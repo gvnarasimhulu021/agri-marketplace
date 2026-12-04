@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ChevronDown,
   ClipboardList,
+  House,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -81,6 +82,7 @@ export function Navbar() {
       ? [{ to: "/", label: "Browse", icon: Search, end: true }, ...items]
       : user?.role === "FARMER"
         ? [
+            { to: "/", label: "Browse", icon: Search, end: true },
             { to: "/farmer/products", label: "My Produce", icon: Package, end: true },
             { to: "/farmer/products/new", label: "Add Produce", icon: Plus, end: true },
             { to: "/farmer/orders", label: "Orders", icon: ClipboardList, end: true },
@@ -223,6 +225,14 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
+            <Link
+              to="/"
+              className="rounded-xl border border-stone-200 p-2 text-stone-700 transition hover:border-emerald-300 hover:text-emerald-700"
+              aria-label="Browse all products"
+              title="Browse all products"
+            >
+              <House className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
+            </Link>
             {isBuyer && (
               <Link to="/cart" className="relative rounded-xl border border-stone-200 p-2 text-stone-600 sm:p-2.5" aria-label="Cart">
                 <ShoppingBasket className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />

@@ -77,7 +77,9 @@ export function CatalogPage() {
     [setSearchParams],
   );
 
-  const isCompactBrowse = Boolean(user || q || category || location || minPrice || maxPrice || sort !== "newest");
+  const isSearchActive = Boolean(q || search.trim());
+  const isCompactBrowse = Boolean(user || isSearchActive || category || location || minPrice || maxPrice || sort !== "newest");
+  const searchPending = isSearchActive && search.trim() !== q;
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
@@ -189,7 +191,14 @@ export function CatalogPage() {
           ref={searchInputRef}
           id="catalog-search"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            const nextSearch = event.target.value;
+            if (!isCompactBrowse && nextSearch.trim()) {
+              preserveSearchFocusRef.current = document.activeElement === searchInputRef.current;
+              scrollToTop();
+            }
+            setSearch(nextSearch);
+          }}
           placeholder="Search tomatoes, mangoes, rice…"
           className="min-w-0 flex-1 bg-transparent py-1.5 text-xs font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none sm:py-2 sm:text-sm"
         />
@@ -203,7 +212,7 @@ export function CatalogPage() {
   return (
     <div>
       <section className={cn("hero-panel", isCompactBrowse && "hidden")}>
-        <Container className="relative grid gap-8 py-10 sm:gap-12 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
+        <Container className="relative grid gap-5 py-6 sm:gap-12 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
           <div className="max-w-2xl">
             <p className="hero-eyebrow">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden />
@@ -241,7 +250,7 @@ export function CatalogPage() {
 
             {!isCompactBrowse && searchForm}
 
-            <div className="mt-7 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-emerald-50/90">
+            <div className="mt-4 hidden flex-wrap items-center gap-2.5 text-xs font-semibold text-emerald-50/90 sm:mt-7 sm:flex">
               {user ? (
                 <>
                   {user.role === "BUYER" ? (
@@ -360,21 +369,23 @@ export function CatalogPage() {
       </section>
 
       {isCompactBrowse && (
-        <Container className="py-3 sm:py-4">
+      <Container className={isSearchActive ? "py-2 sm:py-3" : "py-3 sm:py-4"}>
           {searchForm}
-          <div className="mt-3 sm:mt-4">
-            <CategoryPills
-              options={categoriesQuery.data ?? []}
-              value={category}
-              onChange={selectCategory}
-            />
-          </div>
+        {!isSearchActive && (
+            <div className="mt-3 sm:mt-4">
+              <CategoryPills
+                options={categoriesQuery.data ?? []}
+                value={category}
+                onChange={selectCategory}
+              />
+            </div>
+          )}
         </Container>
       )}
 
       {!isCompactBrowse && (
         <Container className="relative z-10 -mt-6">
-          <div className="surface-card hidden gap-3 p-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+          <div className="surface-card hidden gap-3 p-4 md:grid md:grid-cols-2 lg:grid-cols-4">
             {trustItems.map((item) => (
               <div key={item.title} className="trust-card flex items-start gap-3">
                 <span className="trust-icon shrink-0">
@@ -390,7 +401,7 @@ export function CatalogPage() {
         </Container>
       )}
 
-      <Container className={isCompactBrowse ? "pt-0 pb-7 sm:pb-9" : "py-7 sm:py-9"}>
+      <Container className={isCompactBrowse ? "pt-0 pb-5 sm:pb-9" : "py-5 sm:py-9"}>
         {!isCompactBrowse && (
           <>
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -400,7 +411,7 @@ export function CatalogPage() {
                   Browse by category
                 </h2>
               </div>
-              <p className="max-w-md text-sm text-stone-500">
+              <p className="hidden max-w-md text-sm text-stone-500 sm:block">
                 Hand-picked listings from farms across India, updated through the day.
               </p>
             </div>
@@ -413,7 +424,7 @@ export function CatalogPage() {
               />
             </div>
 
-            <div className="mt-5 hidden sm:block">
+            <div className="mt-5 hidden md:block">
               <ProductFilters
                 locations={locationsQuery.data ?? []}
                 value={filters}
@@ -439,10 +450,12 @@ export function CatalogPage() {
           )}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-black tracking-tight text-stone-950">
-              {activeCategoryLabel || "Fresh picks"}
+            <h2 className="line-clamp-1 text-xl font-black tracking-tight text-stone-950">
+              {isSearchActive
+                ? `Results for “${q || search.trim()}”`
+                : activeCategoryLabel || "Fresh picks"}
             </h2>
-            {activeChips.map((chip) => (
+            {activeChips.filter((chip) => !(isSearchActive && chip.key === "q")).map((chip) => (
               <button
                 key={chip.key}
                 type="button"
@@ -460,7 +473,11 @@ export function CatalogPage() {
             ))}
           </div>
           <p className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-stone-500 shadow-sm ring-1 ring-stone-200/70">
-            {productsQuery.isLoading ? "Loading…" : `${formatNumber(productsQuery.data?.totalElements ?? 0)} results`}
+            {searchPending
+              ? "Searching…"
+              : productsQuery.isLoading
+                ? "Loading…"
+                : `${formatNumber(productsQuery.data?.totalElements ?? 0)} results`}
           </p>
         </div>
 
@@ -473,7 +490,7 @@ export function CatalogPage() {
         <div className={cn("mt-5", isCompactBrowse && "mt-0")}>
           <ProductGrid
             products={productsQuery.data?.content ?? []}
-            loading={productsQuery.isLoading}
+            loading={productsQuery.isLoading || searchPending}
             emptyTitle="No produce matches your filters"
             emptyDescription="Try clearing the search or widening the price range."
           />
