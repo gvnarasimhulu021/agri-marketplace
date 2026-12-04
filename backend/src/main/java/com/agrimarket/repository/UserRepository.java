@@ -3,16 +3,13 @@ package com.agrimarket.repository;
 import com.agrimarket.entity.User;
 import com.agrimarket.enums.AccountStatus;
 import com.agrimarket.enums.Role;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
 
     Optional<User> findByEmailIgnoreCase(String email);
 
@@ -21,19 +18,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     long countByRole(Role role);
 
     long countByRoleAndStatus(Role role, AccountStatus status);
-
-    @Query("""
-            select u from User u
-            where (:role is null or u.role = :role)
-              and (:status is null or u.status = :status)
-              and (:q is null
-                   or lower(u.name) like lower(concat('%', :q, '%'))
-                   or lower(u.email) like lower(concat('%', :q, '%')))
-            """)
-    Page<User> search(@Param("role") Role role,
-                      @Param("status") AccountStatus status,
-                      @Param("q") String q,
-                      Pageable pageable);
 
     List<User> findTop5ByOrderByCreatedAtDesc();
 }

@@ -339,6 +339,34 @@ class MarketplaceFlowTest {
     }
 
     @Test
+    void adminUsersIncludePendingFarmersWithOptionalFiltersOmitted() throws Exception {
+        Auth admin = createAdmin();
+        String email = "pending-" + uniqueMarker() + "@test.local";
+        User pendingFarmer = new User();
+        pendingFarmer.setName("Pending Farmer " + uniqueMarker());
+        pendingFarmer.setEmail(email);
+        pendingFarmer.setPasswordHash(passwordEncoder.encode("Farmer@123"));
+        pendingFarmer.setRole(Role.FARMER);
+        pendingFarmer.setStatus(AccountStatus.PENDING);
+        userRepository.save(pendingFarmer);
+
+        mockMvc.perform(get("/api/admin/users").header(AUTH, bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].email").value(email))
+                .andExpect(jsonPath("$.content[0].status").value("PENDING"));
+
+        mockMvc.perform(get("/api/admin/users")
+                        .header(AUTH, bearer(admin))
+                        .param("role", "FARMER")
+                        .param("status", "PENDING")
+                        .param("q", email))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].email").value(email))
+                .andExpect(jsonPath("$.content[0].status").value("PENDING"));
+    }
+
+    @Test
     void adminOrdersSupportEmptyResultsFiltersAndPagination() throws Exception {
         Auth admin = createAdmin();
         Auth farmer = register("FARMER");

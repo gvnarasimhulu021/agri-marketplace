@@ -21,15 +21,19 @@ import com.agrimarket.mapper.UserMapper;
 import com.agrimarket.repository.OrderRepository;
 import com.agrimarket.repository.ProductRepository;
 import com.agrimarket.repository.UserRepository;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -91,12 +95,30 @@ public class AdminService {
                                                        String q,
                                                        int page,
                                                        int size) {
-        Page<User> result = userRepository.search(
-                role,
-                status,
-                trimToNull(q),
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+        Page<User> result = userRepository.findAll(
+                userSpec(role, status, q),
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id")));
         return PageResponse.from(result, user -> AdminMapper.toResponse(user, null, null));
+    }
+
+    private static Specification<User> userSpec(Role role, AccountStatus status, String q) {
+        String search = trimToNull(q);
+        return (root, query, cb) -> {
+            List<Predicate> filters = new ArrayList<>();
+            if (role != null) {
+                filters.add(cb.equal(root.get("role"), role));
+            }
+            if (status != null) {
+                filters.add(cb.equal(root.get("status"), status));
+            }
+            if (search != null) {
+                String pattern = "%" + search.toLowerCase(Locale.ROOT) + "%";
+                filters.add(cb.or(
+                        cb.like(cb.lower(root.get("name")), pattern),
+                        cb.like(cb.lower(root.get("email")), pattern)));
+            }
+            return cb.and(filters.toArray(Predicate[]::new));
+        };
     }
 
     @Transactional(readOnly = true)
