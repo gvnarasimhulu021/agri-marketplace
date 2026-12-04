@@ -4,63 +4,28 @@ import com.agrimarket.entity.Order;
 import com.agrimarket.enums.OrderStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-public interface OrderRepository extends JpaRepository<Order, Long> {
+public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
 
+    /**
+     * Dynamic filters are built with {@link Specification}s in the service so no
+     * optional parameter is ever sent to PostgreSQL as an untyped null. The
+     * entity graph preloads buyer/farmer for the DTO mapping while pagination
+     * and sorting remain database-side.
+     */
+    @Override
     @EntityGraph(attributePaths = {"buyer", "farmer"})
-    @Query("""
-            select o from Order o
-            where o.buyer.id = :buyerId
-              and (:status is null or o.status = :status)
-              and (:q is null or lower(o.orderNumber) like lower(concat('%', :q, '%')))
-            """)
-    Page<Order> searchForBuyer(@Param("buyerId") Long buyerId,
-                               @Param("status") OrderStatus status,
-                               @Param("q") String q,
-                               Pageable pageable);
-
-    @EntityGraph(attributePaths = {"buyer", "farmer"})
-    @Query("""
-            select o from Order o
-            where o.farmer.id = :farmerId
-              and (:status is null or o.status = :status)
-              and (:q is null or lower(o.orderNumber) like lower(concat('%', :q, '%')))
-              and (:from is null or o.placedAt >= :from)
-              and (:to is null or o.placedAt <= :to)
-            """)
-    Page<Order> searchForFarmer(@Param("farmerId") Long farmerId,
-                                @Param("status") OrderStatus status,
-                                @Param("q") String q,
-                                @Param("from") Instant from,
-                                @Param("to") Instant to,
-                                Pageable pageable);
-
-    @EntityGraph(attributePaths = {"buyer", "farmer"})
-    @Query("""
-            select o from Order o
-            where (:status is null or o.status = :status)
-              and (:farmerId is null or o.farmer.id = :farmerId)
-              and (:buyerId is null or o.buyer.id = :buyerId)
-              and (:q is null or lower(o.orderNumber) like lower(concat('%', :q, '%')))
-              and (:from is null or o.placedAt >= :from)
-              and (:to is null or o.placedAt <= :to)
-            """)
-    Page<Order> searchForAdmin(@Param("status") OrderStatus status,
-                               @Param("farmerId") Long farmerId,
-                               @Param("buyerId") Long buyerId,
-                               @Param("q") String q,
-                               @Param("from") Instant from,
-                               @Param("to") Instant to,
-                               Pageable pageable);
+    Page<Order> findAll(Specification<Order> spec, Pageable pageable);
 
     Optional<Order> findByIdAndBuyerId(Long id, Long buyerId);
 

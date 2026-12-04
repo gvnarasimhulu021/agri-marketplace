@@ -28,10 +28,12 @@ import com.agrimarket.repository.OrderRepository;
 import com.agrimarket.repository.OrderStatusHistoryRepository;
 import com.agrimarket.repository.ProductRepository;
 import com.agrimarket.repository.UserRepository;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -44,6 +46,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -196,12 +199,10 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public PageResponse<OrderResponse> buyerOrders(Long buyerId, OrderStatus status, String q, int page, int size) {
-        Page<Order> result = orderRepository.searchForBuyer(
-                buyerId,
-                status,
-                trimToNull(q),
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
-        return PageResponse.from(result, order -> OrderMapper.toResponse(order, null));
+        Page<Order> result = orderRepository.findAll(
+                orderSpec(buyerId, null, status, q, null, null),
+                pageRequest(page, size));
+        return toOrderPage(result);
     }
 
     @Transactional(readOnly = true)
@@ -234,14 +235,10 @@ public class OrderService {
                                                     Instant to,
                                                     int page,
                                                     int size) {
-        Page<Order> result = orderRepository.searchForFarmer(
-                farmerId,
-                status,
-                trimToNull(q),
-                from,
-                to,
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
-        return PageResponse.from(result, order -> OrderMapper.toResponse(order, null));
+        Page<Order> result = orderRepository.findAll(
+                orderSpec(null, farmerId, status, q, from, to),
+                pageRequest(page, size));
+        return toOrderPage(result);
     }
 
     @Transactional(readOnly = true)
@@ -285,15 +282,10 @@ public class OrderService {
                                                    Instant to,
                                                    int page,
                                                    int size) {
-        Page<Order> result = orderRepository.searchForAdmin(
-                status,
-                farmerId,
-                buyerId,
-                trimToNull(q),
-                from,
-                to,
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
-        return PageResponse.from(result, order -> OrderMapper.toResponse(order, null));
+        Page<Order> result = orderRepository.findAll(
+                orderSpec(buyerId, farmerId, status, q, from, to),
+                pageRequest(page, size));
+        return toOrderPage(result);
     }
 
     @Transactional(readOnly = true)
@@ -315,6 +307,65 @@ public class OrderService {
     }
 
     // --------------------------------------------------------------- internal
+
+    private static PageRequest pageRequest(int page, int size) {
+        return PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
+    }
+
+    /**
+     * Only supplied filters become SQL predicates. This avoids binding untyped
+     * nulls into PostgreSQL (which fails with "could not determine data type of
+     * parameter") and returns every order when no filters are present, including
+     * when the table is empty.
+     */
+    private static Specification<Order> orderSpec(Long buyerId,
+                                                  Long farmerId,
+                                                  OrderStatus status,
+                                                  String q,
+                                                  Instant from,
+                                                  Instant to) {
+        String search = trimToNull(q);
+        return (root, query, cb) -> {
+            List<Predicate> filters = new ArrayList<>();
+            if (buyerId != null) {
+                filters.add(cb.equal(root.get("buyer").get("id"), buyerId));
+            }
+            if (farmerId != null) {
+                filters.add(cb.equal(root.get("farmer").get("id"), farmerId));
+            }
+            if (status != null) {
+                filters.add(cb.equal(root.get("status"), status));
+            }
+            if (search != null) {
+                filters.add(cb.like(
+                        cb.lower(root.get("orderNumber")),
+                        "%" + search.toLowerCase(Locale.ROOT) + "%"));
+            }
+            if (from != null) {
+                filters.add(cb.greaterThanOrEqualTo(root.get("placedAt"), from));
+            }
+            if (to != null) {
+                filters.add(cb.lessThanOrEqualTo(root.get("placedAt"), to));
+            }
+            return cb.and(filters.toArray(Predicate[]::new));
+        };
+    }
+
+    /** Maps inside the read-only transaction so no lazy field leaks into JSON. */
+    private PageResponse<OrderResponse> toOrderPage(Page<Order> page) {
+        for (Order order : page.getContent()) {
+            // buyer/farmer are fetched by the repository entity graph; items are
+            // batch-loaded here while the session is still open.
+            if (order.getBuyer() != null) {
+                order.getBuyer().getId();
+            }
+            if (order.getFarmer() != null) {
+                order.getFarmer().getId();
+            }
+            order.getItems().size();
+        }
+        return PageResponse.from(page, order -> OrderMapper.toResponse(order, null));
+    }
 
     private OrderResponse detail(Order order) {
         return OrderMapper.toResponse(order,

@@ -339,6 +339,82 @@ class MarketplaceFlowTest {
     }
 
     @Test
+    void adminOrdersSupportEmptyResultsFiltersAndPagination() throws Exception {
+        Auth admin = createAdmin();
+        Auth farmer = register("FARMER");
+        Auth buyer = register("BUYER");
+        Auth otherBuyer = register("BUYER");
+
+        long productId = createProduct(farmer, "Admin Monitor " + uniqueMarker(), "VEGETABLES", "40.00", "KG", 20, "Pune");
+        addToCart(buyer, productId, 2).andExpect(status().isOk());
+        JsonNode checkout = checkout(buyer, "12, MG Road, Pune 411001", "9876543210");
+        String orderNumber = checkout.path("orders").get(0).path("orderNumber").asText();
+        org.junit.jupiter.api.Assertions.assertFalse(orderNumber.isBlank());
+
+        // No filters: must return a valid page (never 500), even when other tests created orders.
+        mockMvc.perform(get("/api/admin/orders").header(AUTH, bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(12))
+                .andExpect(jsonPath("$.totalElements").isNumber())
+                .andExpect(jsonPath("$.totalPages").isNumber())
+                .andExpect(jsonPath("$.last").isBoolean());
+
+        // Explicit empty filters must be treated as "no filter" (not as a typed null parameter).
+        mockMvc.perform(get("/api/admin/orders")
+                        .header(AUTH, bearer(admin))
+                        .param("q", "")
+                        .param("status", ""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+
+        // A search that matches nothing must return a clean empty page.
+        mockMvc.perform(get("/api/admin/orders")
+                        .header(AUTH, bearer(admin))
+                        .param("q", "NO-SUCH-ORDER-" + uniqueMarker()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.totalPages").value(0))
+                .andExpect(jsonPath("$.last").value(true));
+
+        // Real filters must narrow results.
+        mockMvc.perform(get("/api/admin/orders")
+                        .header(AUTH, bearer(admin))
+                        .param("q", orderNumber)
+                        .param("status", "PENDING")
+                        .param("buyerId", String.valueOf(buyer.userId))
+                        .param("farmerId", String.valueOf(farmer.userId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].orderNumber").value(orderNumber))
+                .andExpect(jsonPath("$.content[0].buyerId").value(buyer.userId))
+                .andExpect(jsonPath("$.content[0].buyerName").value(buyer.userName()))
+                .andExpect(jsonPath("$.content[0].farmerId").value(farmer.userId))
+                .andExpect(jsonPath("$.content[0].items.length()").value(1));
+
+        // Filter combinations that match no rows must still be a clean empty page.
+        mockMvc.perform(get("/api/admin/orders")
+                        .header(AUTH, bearer(admin))
+                        .param("buyerId", String.valueOf(otherBuyer.userId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.content.length()").value(0));
+
+        // Pagination/sort parameters must be accepted and reflected in the response.
+        mockMvc.perform(get("/api/admin/orders")
+                        .header(AUTH, bearer(admin))
+                        .param("page", "0")
+                        .param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1));
+    }
+
+    @Test
     void cartCapsAndCheckoutValidation() throws Exception {
         Auth farmer = register("FARMER");
         Auth buyer = register("BUYER");
