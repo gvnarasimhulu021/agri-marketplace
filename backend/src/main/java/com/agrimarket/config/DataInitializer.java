@@ -20,7 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Profile;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,16 +30,16 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Seeds demo accounts, products and two orders once, on an empty dev database.
- * Every section checks its own table so an older Step 1 database is upgraded too.
+ * Seeds the default admin account in production, and full demo accounts,
+ * products, and orders once on an empty dev database.
  */
 @Component
-@Profile("dev")
 public class DataInitializer implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
@@ -51,22 +51,32 @@ public class DataInitializer implements ApplicationRunner {
     private final OrderRepository orderRepository;
     private final OrderStatusHistoryRepository historyRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Environment environment;
 
     public DataInitializer(UserRepository userRepository,
                            ProductRepository productRepository,
                            OrderRepository orderRepository,
                            OrderStatusHistoryRepository historyRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder,
+                           Environment environment) {
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.historyRepository = historyRepository;
         this.passwordEncoder = passwordEncoder;
+        this.environment = environment;
     }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        boolean isProd = Arrays.asList(environment.getActiveProfiles()).contains("prod");
+
+        if (isProd) {
+            ensureAdminExists();
+            return;
+        }
+
         if (userRepository.count() == 0) {
             seedUsers();
         } else {
@@ -98,6 +108,16 @@ public class DataInitializer implements ApplicationRunner {
                  BUYER   priya@demo.local         / Buyer@123
                 ============================================================
                 """);
+    }
+
+    private void ensureAdminExists() {
+        if (userRepository.findByEmailIgnoreCase("admin@agrimarket.local").isEmpty()) {
+            userRepository.save(user("Platform Admin", "admin@agrimarket.local", "Admin@123",
+                    Role.ADMIN, "9000000000", null, null, "Pune", "Maharashtra"));
+            log.info("Seeded production admin account: admin@agrimarket.local");
+        } else {
+            log.info("Production admin account already exists.");
+        }
     }
 
     private void seedUsers() {
