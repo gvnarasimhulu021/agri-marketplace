@@ -60,7 +60,7 @@ export function FarmerOrdersPage() {
         description="Confirm orders, dispatch deliveries and record cash collection."
       />
 
-      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end">
+      <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:mt-6 sm:flex-row sm:items-end sm:p-4">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden />
           <Input
@@ -149,7 +149,7 @@ function FarmerOrderRow({
   const summary = order.items.map((item) => `${item.productTitle} × ${item.quantity}`).join(", ");
 
   return (
-    <article className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+    <article className="rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

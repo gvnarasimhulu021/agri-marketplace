@@ -620,3 +620,133 @@ body {
     transition: none;
   }
 }
+
+@media (max-width: 639px) {
+  h1,
+  h2,
+  h3,
+  .font-black,
+  .font-extrabold {
+    font-weight: 650;
+  }
+
+  .font-bold {
+    font-weight: 600;
+  }
+
+  .text-6xl,
+  .text-5xl,
+  .text-4xl {
+    font-size: 1.75rem;
+    line-height: 2.1rem;
+  }
+
+  .text-3xl {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  .text-2xl {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+
+  .text-xl {
+    font-size: 1.125rem;
+    line-height: 1.625rem;
+  }
+
+  .text-base {
+    font-size: 0.9375rem;
+  }
+
+  .text-sm {
+    font-size: 0.8125rem;
+  }
+
+  .surface-card,
+  .product-card,
+  .stat-card,
+  .dashboard-nav,
+  .empty-state,
+  .auth-card {
+    border-radius: 18px;
+    box-shadow: 0 12px 28px -24px rgba(4, 26, 18, 0.5);
+  }
+
+  .product-card:hover,
+  .stat-card:hover {
+    transform: none;
+    box-shadow: 0 12px 28px -24px rgba(4, 26, 18, 0.5);
+  }
+
+  [class*="rounded-2xl"][class*="border-stone-200"][class*="bg-white"] {
+    border-radius: 18px;
+    box-shadow: 0 12px 28px -24px rgba(4, 26, 18, 0.5);
+  }
+
+  [class*="rounded-2xl"][class*="border-stone-200"][class*="bg-white"]:hover {
+    box-shadow: 0 12px 28px -24px rgba(4, 26, 18, 0.5);
+  }
+
+  [class*="rounded-3xl"][class*="bg-white"] {
+    border-radius: 20px;
+    box-shadow: 0 14px 32px -26px rgba(4, 26, 18, 0.45);
+  }
+
+  .empty-state {
+    padding: 2rem 1rem;
+  }
+
+  .empty-state svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .trust-card {
+    padding: 0.75rem;
+    border-radius: 16px;
+  }
+
+  .trust-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 12px;
+  }
+
+  .nav-pill.active {
+    font-weight: 600;
+  }
+
+  .avatar-chip,
+  .role-switch button {
+    font-weight: 600;
+  }
+
+  .role-switch {
+    padding: 0.25rem;
+    border-radius: 14px;
+  }
+
+  .role-switch button {
+    border-radius: 11px;
+  }
+
+  .section-eyebrow,
+  .chip-count {
+    font-weight: 650;
+  }
+
+  .category-chip {
+    border-radius: 13px;
+  }
+
+  .field-control {
+    border-radius: 12px;
+  }
+
+  .btn-premium,
+  .btn-gold {
+    box-shadow: 0 8px 18px -14px rgba(4, 26, 18, 0.7);
+  }
+}

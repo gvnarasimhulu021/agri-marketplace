@@ -18,9 +18,9 @@ interface FieldWrapperProps {
 
 function FieldWrapper({ label, error, hint, required, htmlFor, children }: FieldWrapperProps) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1 sm:space-y-1.5">
       {label && (
-        <label htmlFor={htmlFor} className="block text-sm font-semibold text-stone-700">
+        <label htmlFor={htmlFor} className="block text-xs font-medium text-stone-700 sm:text-sm sm:font-semibold">
           {label}
           {required && <span className="ml-0.5 text-rose-500">*</span>}
         </label>
@@ -38,7 +38,7 @@ function FieldWrapper({ label, error, hint, required, htmlFor, children }: Field
 }
 
 const controlClasses =
-  "field-control w-full border px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition disabled:text-stone-500";
+  "field-control w-full border px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 transition disabled:text-stone-500 sm:px-3.5 sm:py-2.5 sm:text-sm";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;

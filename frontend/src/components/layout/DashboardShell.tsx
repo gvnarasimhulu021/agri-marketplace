@@ -21,10 +21,10 @@ const items: Record<"FARMER" | "ADMIN", { to: string; label: string; icon: typeo
 export function DashboardShell({ role }: { role: Extract<Role, "FARMER" | "ADMIN"> }) {
   const links = items[role];
   return (
-    <Container className="py-8">
+    <Container className="py-6 sm:py-8">
       <div className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8">
         <aside className="mb-6 lg:mb-0">
-          <div className="dashboard-nav p-2 lg:sticky lg:top-24">
+          <div className="dashboard-nav p-1.5 sm:p-2 lg:sticky lg:top-24">
             <nav
               className="flex gap-1 overflow-x-auto lg:flex-col"
               aria-label={role === "ADMIN" ? "Admin sections" : "Farmer sections"}
@@ -36,14 +36,14 @@ export function DashboardShell({ role }: { role: Extract<Role, "FARMER" | "ADMIN
                   end={link.end}
                   className={({ isActive }) =>
                     cn(
-                      "flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition",
+                      "flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition sm:gap-2.5 sm:px-3.5 sm:py-2.5 sm:text-sm sm:font-semibold",
                       isActive
                         ? "active bg-emerald-600 text-white shadow-sm"
                         : "text-stone-600",
                     )
                   }
                 >
-                  <link.icon className="h-4 w-4" aria-hidden />
+                  <link.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
                   {link.label}
                 </NavLink>
               ))}

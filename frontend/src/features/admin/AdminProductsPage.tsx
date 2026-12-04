@@ -71,7 +71,7 @@ export function AdminProductsPage() {
         description="Block misleading listings or restore produce once a farmer fixes the issue."
       />
 
-      <div className="mt-6 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid gap-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:mt-6 sm:grid-cols-2 sm:p-4 lg:grid-cols-4">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden />
           <Input
@@ -148,9 +148,9 @@ export function AdminProductsPage() {
           {products.map((product) => (
             <article
               key={product.id}
-              className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center"
+              className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4 lg:flex-row lg:items-center"
             >
-              <div className="h-20 w-full shrink-0 overflow-hidden rounded-xl bg-stone-100 lg:h-16 lg:w-20">
+              <div className="h-16 w-full shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:h-20 lg:h-16 lg:w-20">
                 <ProductImage src={product.imageUrl} alt={product.title} fallbackSeed={product.title} />
               </div>
               <div className="min-w-0 flex-1">

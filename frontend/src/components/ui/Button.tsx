@@ -17,9 +17,9 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 gap-1.5 rounded-lg px-3 text-xs",
-  md: "h-10 gap-2 rounded-xl px-4 text-sm",
-  lg: "h-12 gap-2 rounded-xl px-6 text-base",
+  sm: "h-8 gap-1 rounded-lg px-2.5 text-[11px] sm:gap-1.5 sm:px-3 sm:text-xs",
+  md: "h-9 gap-1.5 rounded-xl px-3 text-xs sm:h-10 sm:gap-2 sm:px-4 sm:text-sm",
+  lg: "h-10 gap-1.5 rounded-xl px-4 text-sm sm:h-12 sm:gap-2 sm:px-6 sm:text-base",
 };
 
 export function buttonClasses(variant: Variant = "primary", size: Size = "md", fullWidth = false): string {

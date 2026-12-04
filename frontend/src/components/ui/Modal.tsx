@@ -55,9 +55,9 @@ export function Modal({ open, onClose, title, description, children, footer, siz
           widths[size],
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-stone-100 px-6 py-5">
+        <div className="flex items-start justify-between gap-3 border-b border-stone-100 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
           <div>
-            <h2 id={titleId} className="text-lg font-bold text-stone-900">
+            <h2 id={titleId} className="text-base font-semibold text-stone-900 sm:text-lg sm:font-bold">
               {title}
             </h2>
             {description && <p className="mt-1 text-sm text-stone-500">{description}</p>}
@@ -68,12 +68,12 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             className="rounded-full p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
             aria-label="Close"
           >
-            <X className="h-5 w-5" aria-hidden />
+            <X className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
           </button>
         </div>
-        {children && <div className="max-h-[60vh] overflow-y-auto px-6 py-5">{children}</div>}
+        {children && <div className="max-h-[60vh] overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">{children}</div>}
         {footer && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-stone-100 px-6 py-4">{footer}</div>
+          <div className="flex flex-wrap justify-end gap-2 border-t border-stone-100 px-4 py-3 sm:px-6 sm:py-4">{footer}</div>
         )}
       </div>
     </div>,

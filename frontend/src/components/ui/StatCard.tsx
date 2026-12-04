@@ -25,17 +25,17 @@ export function StatCard({
   tone?: Tone;
 }) {
   return (
-    <div className="stat-card p-5">
+    <div className="stat-card p-3.5 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[11px] font-extrabold tracking-[0.12em] text-stone-400 uppercase">{label}</p>
-          <p className="mt-2 text-3xl font-black tracking-tight text-stone-950">{value}</p>
+          <p className="truncate text-[10px] font-semibold tracking-[0.1em] text-stone-400 uppercase sm:text-[11px] sm:font-extrabold sm:tracking-[0.12em]">{label}</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-stone-950 sm:mt-2 sm:text-3xl sm:font-black">{value}</p>
         </div>
-        <span className={cn("rounded-2xl p-3 ring-1", tones[tone])}>
-          <Icon className="h-5 w-5" aria-hidden />
+        <span className={cn("rounded-xl p-2 ring-1 sm:rounded-2xl sm:p-3", tones[tone])}>
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
         </span>
       </div>
-      {hint && <p className="mt-3 text-xs font-medium text-stone-500">{hint}</p>}
+      {hint && <p className="mt-2 text-[11px] font-medium text-stone-500 sm:mt-3 sm:text-xs">{hint}</p>}
     </div>
   );
 }

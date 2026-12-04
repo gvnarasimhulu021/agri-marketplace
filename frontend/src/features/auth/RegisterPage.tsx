@@ -76,10 +76,10 @@ export function RegisterPage() {
 
   if (pending) {
     return (
-      <div className="mx-auto w-full max-w-lg px-4 py-16">
-        <div className="surface-card p-8 text-center">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-amber-50 text-amber-700 ring-1 ring-amber-200">
-            <Clock3 className="h-8 w-8" aria-hidden />
+      <div className="mx-auto w-full max-w-lg px-3.5 py-10 sm:px-4 sm:py-16">
+        <div className="surface-card p-4 text-center sm:p-8">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-amber-50 text-amber-700 ring-1 ring-amber-200 sm:h-16 sm:w-16">
+            <Clock3 className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden />
           </span>
           <h1 className="mt-5 text-2xl font-black tracking-tight text-stone-950">Account awaiting approval</h1>
           <p className="mt-2 text-sm leading-relaxed text-stone-600">
@@ -97,7 +97,7 @@ export function RegisterPage() {
   const farmer = values.role === "FARMER";
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-0 px-4 py-10 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 lg:py-16">
+    <div className="mx-auto grid w-full max-w-6xl gap-0 px-3.5 py-8 sm:px-6 sm:py-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 lg:py-16">
       <aside className="auth-aside warm relative hidden overflow-hidden rounded-[32px] p-10 lg:flex lg:flex-col lg:justify-between">
         <div>
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/50 bg-white/45 backdrop-blur">
@@ -123,9 +123,9 @@ export function RegisterPage() {
         </ul>
       </aside>
 
-      <div className="auth-card p-6 sm:p-10">
+      <div className="auth-card p-4 sm:p-10">
         <p className="section-eyebrow">Join AgriMarket</p>
-        <h2 className="mt-1.5 text-2xl font-black tracking-tight text-stone-950">Create your account</h2>
+        <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-stone-950 sm:text-2xl sm:font-black">Create your account</h2>
         <p className="mt-1 text-sm text-stone-500">
           Already registered?{" "}
           <Link to="/login" className="font-semibold text-emerald-700 hover:underline">
@@ -133,7 +133,7 @@ export function RegisterPage() {
           </Link>
         </p>
 
-        <div className="role-switch mt-5 grid grid-cols-2 gap-2" role="tablist" aria-label="Account type">
+        <div className="role-switch mt-4 grid grid-cols-2 gap-1.5 sm:mt-5 sm:gap-2" role="tablist" aria-label="Account type">
           {(["BUYER", "FARMER"] as const).map((role) => (
             <button
               key={role}
@@ -141,7 +141,7 @@ export function RegisterPage() {
               role="tab"
               aria-selected={values.role === role}
               onClick={() => switchRole(role)}
-              className={`rounded-xl px-3 py-2 text-sm font-bold transition ${
+              className={`rounded-xl px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 sm:py-2 sm:text-sm sm:font-bold ${
                 values.role === role ? "bg-white text-emerald-700 shadow-sm" : "text-stone-500 hover:text-stone-800"
               }`}
             >
@@ -150,7 +150,7 @@ export function RegisterPage() {
           ))}
         </div>
 
-        <form className="mt-5 space-y-4" onSubmit={submit} noValidate>
+        <form className="mt-4 space-y-3 sm:mt-5 sm:space-y-4" onSubmit={submit} noValidate>
           <Input
             label="Full name"
             required
@@ -160,7 +160,7 @@ export function RegisterPage() {
             placeholder="Asha Kulkarni"
             autoComplete="name"
           />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             <Input
               label="Email"
               type="email"
@@ -195,7 +195,7 @@ export function RegisterPage() {
           />
 
           {farmer && (
-            <div className="space-y-4 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+            <div className="space-y-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 sm:space-y-4 sm:p-4">
               <p className="text-xs font-bold tracking-wide text-emerald-700 uppercase">Farm details</p>
               <Input
                 label="Farm name"
@@ -215,7 +215,7 @@ export function RegisterPage() {
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             <Input
               label="City"
               value={values.city ?? ""}

@@ -12,7 +12,7 @@ export function Spinner({ className, label = "Loading" }: { className?: string; 
 
 export function PageSpinner({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center">
+    <div className="flex min-h-[30vh] items-center justify-center sm:min-h-[40vh]">
       <Spinner className="text-base" label={label} />
     </div>
   );

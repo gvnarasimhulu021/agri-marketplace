@@ -30,11 +30,11 @@ export function ProductFilters({
   }, [value]);
 
   return (
-    <div className="surface-card p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-extrabold text-stone-900">
-          <span className="trust-icon h-8 w-8 rounded-xl">
-            <SlidersHorizontal className="h-4 w-4" aria-hidden />
+    <div className="surface-card p-3.5 sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
+        <div className="flex items-center gap-2 text-xs font-semibold text-stone-900 sm:text-sm sm:font-extrabold">
+          <span className="trust-icon h-7 w-7 rounded-lg sm:h-8 sm:w-8 sm:rounded-xl">
+            <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
           </span>
           Refine your search
         </div>

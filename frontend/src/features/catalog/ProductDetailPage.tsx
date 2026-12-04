@@ -82,7 +82,7 @@ export function ProductDetailPage() {
   const maxQuantity = Math.max(1, Math.min(product.stockQuantity, 99));
 
   return (
-    <Container className="py-8">
+    <Container className="py-6 sm:py-8">
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -92,9 +92,9 @@ export function ProductDetailPage() {
         Back
       </button>
 
-      <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid gap-5 sm:gap-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
-          <div className="surface-card overflow-hidden p-1.5">
+          <div className="surface-card overflow-hidden p-1 sm:p-1.5">
             <div className="aspect-[4/3] overflow-hidden rounded-[22px]">
               <ProductImage src={product.imageUrl} alt={product.title} fallbackSeed={product.title} />
             </div>
@@ -105,9 +105,9 @@ export function ProductDetailPage() {
               { icon: ShieldCheck, title: "Farm verified", text: "Listed by a real farm" },
               { icon: BadgeIndianRupee, title: "Free above ₹500", text: "₹49 below that" },
             ].map((item) => (
-              <div key={item.title} className="surface-card p-3 text-center">
-                <span className="trust-icon mx-auto h-8 w-8">
-                  <item.icon className="h-4 w-4" aria-hidden />
+              <div key={item.title} className="surface-card p-2 sm:p-3 text-center">
+                <span className="trust-icon mx-auto h-7 w-7 sm:h-8 sm:w-8">
+                  <item.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
                 </span>
                 <p className="mt-2 text-xs font-bold text-stone-800">{item.title}</p>
                 <p className="mt-0.5 text-[10px] text-stone-500">{item.text}</p>
@@ -123,18 +123,18 @@ export function ProductDetailPage() {
             </span>
             <StockBadge stock={product.stockQuantity} status={product.status} />
           </div>
-          <h1 className="mt-3 text-3xl font-black tracking-tight text-stone-950 sm:text-4xl">{product.title}</h1>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-stone-950 sm:text-4xl sm:font-black">{product.title}</h1>
           <p className="mt-2 flex items-center gap-1.5 text-sm text-stone-500">
             <MapPin className="h-4 w-4 text-emerald-600" aria-hidden />
             {product.harvestLocation}
           </p>
 
           <div className="mt-5 flex items-end gap-2">
-            <p className="text-4xl font-black tracking-tight text-stone-950">{formatCurrency(product.pricePerUnit)}</p>
+            <p className="text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl sm:font-black">{formatCurrency(product.pricePerUnit)}</p>
             <p className="pb-1 text-sm font-medium text-stone-500">per {UNIT_SHORT[product.unit]}</p>
           </div>
 
-          <div className="surface-card mt-6 p-5">
+          <div className="surface-card mt-5 p-3.5 sm:mt-6 sm:p-5">
             <p className="text-sm leading-relaxed font-medium text-stone-700">{product.description || "No description provided."}</p>
 
             <div className="mt-4 grid grid-cols-2 gap-3 border-t border-stone-100 pt-4 text-sm">
@@ -151,14 +151,14 @@ export function ProductDetailPage() {
             </div>
           </div>
 
-          <div className="surface-card mt-5 p-4">
+          <div className="surface-card mt-4 p-3 sm:mt-5 sm:p-4">
             <div className="flex items-center gap-3">
-              <span className="avatar-chip h-11 w-11 text-sm">
+              <span className="avatar-chip h-9 w-9 text-xs sm:h-11 sm:w-11 sm:text-sm">
                 {initials(product.farmerName)}
               </span>
               <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-sm font-bold text-stone-900">
-                  <UserRound className="h-4 w-4 text-emerald-600" aria-hidden />
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-stone-900 sm:text-sm sm:font-bold">
+                  <UserRound className="h-3.5 w-3.5 text-emerald-600 sm:h-4 sm:w-4" aria-hidden />
                   {product.farmerName}
                 </p>
                 <p className="flex items-center gap-1 truncate text-xs text-stone-500">
@@ -172,7 +172,7 @@ export function ProductDetailPage() {
           <div className="mt-5">
             {!user ? (
               <Link to={`/login?next=/products/${product.id}`} className={buttonClasses("primary", "lg", true)}>
-                <ShoppingBasket className="h-5 w-5" aria-hidden />
+                <ShoppingBasket className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
                 Sign in to add to cart
               </Link>
             ) : user.role !== "BUYER" ? (
@@ -210,7 +210,7 @@ export function ProductDetailPage() {
                   disabled={outOfStock}
                   loading={addToCart.isPending}
                   onClick={() => addToCart.mutate()}
-                  leftIcon={<ShoppingBasket className="h-5 w-5" aria-hidden />}
+                  leftIcon={<ShoppingBasket className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />}
                 >
                   {outOfStock ? "Out of stock" : "Add to cart"}
                 </Button>

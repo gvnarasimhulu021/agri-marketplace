@@ -98,7 +98,7 @@ export function AdminUsersPage() {
         description="Approve pending farmers, block abusive accounts and unblock appeals."
       />
 
-      <div className="mt-6 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid gap-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:mt-6 sm:grid-cols-2 sm:p-4 lg:grid-cols-4">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden />
           <Input
@@ -180,9 +180,9 @@ export function AdminUsersPage() {
             return (
               <article
                 key={user.id}
-                className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center"
+                className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4 lg:flex-row lg:items-center"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-sm font-extrabold text-stone-600">
+                <span                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xs font-semibold text-stone-600 sm:h-11 sm:w-11 sm:text-sm sm:font-extrabold">
                   {initials(user.name)}
                 </span>
                 <div className="min-w-0 flex-1">

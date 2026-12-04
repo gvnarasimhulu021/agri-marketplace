@@ -50,7 +50,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-0 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16">
+    <div className="mx-auto grid w-full max-w-6xl gap-0 px-3.5 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16">
       <aside className="auth-aside relative hidden overflow-hidden rounded-[32px] p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div>
           <span className="brand-icon h-12 w-12">
@@ -76,10 +76,10 @@ export function LoginPage() {
         </ul>
       </aside>
 
-      <div className="auth-card p-6 sm:p-10">
-        <div className="mb-7">
+      <div className="auth-card p-4 sm:p-10">
+        <div className="mb-5 sm:mb-7">
           <p className="section-eyebrow">Welcome back</p>
-          <h2 className="mt-1.5 text-2xl font-black tracking-tight text-stone-950">Sign in to AgriMarket</h2>
+          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-stone-950 sm:text-2xl sm:font-black">Sign in to AgriMarket</h2>
           <p className="mt-1 text-sm text-stone-500">
             New here?{" "}
             <Link to="/register" className="font-semibold text-emerald-700 hover:underline">

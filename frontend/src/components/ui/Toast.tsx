@@ -32,9 +32,9 @@ const toneStyles: Record<ToastTone, string> = {
 };
 
 const icons: Record<ToastTone, ReactNode> = {
-  success: <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden />,
-  error: <AlertCircle className="h-5 w-5 text-rose-600" aria-hidden />,
-  info: <Info className="h-5 w-5 text-sky-600" aria-hidden />,
+  success: <CheckCircle2 className="h-4 w-4 text-emerald-600 sm:h-5 sm:w-5" aria-hidden />,
+  error: <AlertCircle className="h-4 w-4 text-rose-600 sm:h-5 sm:w-5" aria-hidden />,
+  info: <Info className="h-4 w-4 text-sky-600 sm:h-5 sm:w-5" aria-hidden />,
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -74,7 +74,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border px-4 py-3 shadow-lg shadow-stone-900/10",
+              "pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-2xl border px-3 py-2.5 shadow-lg shadow-stone-900/10 sm:gap-3 sm:px-4 sm:py-3",
               toneStyles[item.tone],
             )}
           >

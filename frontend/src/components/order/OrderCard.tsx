@@ -23,16 +23,16 @@ export function OrderCard({
   return (
     <Link
       to={to}
-      className="block rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-emerald-200 hover:shadow-md sm:p-5"
+      className="block rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm transition hover:border-emerald-200 hover:shadow-md sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-xs font-semibold text-stone-400">{order.orderNumber}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-stone-900">
+          <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-stone-900 sm:text-sm sm:font-bold">
             {perspective === "BUYER" ? (
-              <Store className="h-4 w-4 text-emerald-600" aria-hidden />
+              <Store className="h-3.5 w-3.5 text-emerald-600 sm:h-4 sm:w-4" aria-hidden />
             ) : (
-              <User className="h-4 w-4 text-emerald-600" aria-hidden />
+              <User className="h-3.5 w-3.5 text-emerald-600 sm:h-4 sm:w-4" aria-hidden />
             )}
             {counterparty}
           </p>
@@ -50,9 +50,9 @@ export function OrderCard({
           {formatDate(order.placedAt)} · {order.items.length} item{order.items.length === 1 ? "" : "s"} ·{" "}
           {order.paymentStatus === "PAID" ? "Paid on delivery" : "Cash on delivery"}
         </p>
-        <p className="flex items-center gap-1 text-sm font-extrabold text-stone-900">
+        <p className="flex items-center gap-1 text-xs font-semibold text-stone-900 sm:text-sm sm:font-extrabold">
           {formatCurrency(order.totalAmount)}
-          <ArrowRight className="h-4 w-4 text-stone-400" aria-hidden />
+          <ArrowRight className="h-3.5 w-3.5 text-stone-400 sm:h-4 sm:w-4" aria-hidden />
         </p>
       </div>
     </Link>

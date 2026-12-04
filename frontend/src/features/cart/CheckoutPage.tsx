@@ -93,24 +93,24 @@ export function CheckoutPage() {
 
   if (result) {
     return (
-      <Container className="py-12">
-        <div className="surface-card mx-auto max-w-2xl p-6 text-center sm:p-10">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-100 text-emerald-700">
-            <CheckCircle2 className="h-8 w-8" aria-hidden />
+      <Container className="py-8 sm:py-12">
+        <div className="surface-card mx-auto max-w-2xl p-4 text-center sm:p-10">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 sm:h-16 sm:w-16 sm:rounded-3xl">
+            <CheckCircle2 className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden />
           </span>
-          <h1 className="mt-5 text-2xl font-extrabold text-stone-900 sm:text-3xl">Order placed!</h1>
+          <h1 className="mt-4 text-xl font-semibold text-stone-900 sm:mt-5 sm:text-3xl sm:font-extrabold">Order placed!</h1>
           <p className="mt-2 text-sm text-stone-600">
             Each farmer has been notified and will prepare your produce. Keep the exact total ready in
             cash when your order arrives.
           </p>
           <p className="mt-2 font-mono text-xs text-stone-400">Group {result.checkoutGroupId.slice(0, 8)}</p>
 
-          <div className="mt-6 space-y-2 text-left">
+          <div className="mt-4 space-y-2 text-left sm:mt-6">
             {result.orders.map((order) => (
               <Link
                 key={order.id}
                 to={`/orders/${order.id}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 px-4 py-3 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 px-3 py-2.5 transition hover:border-emerald-300 hover:bg-emerald-50/40 sm:px-4 sm:py-3"
               >
                 <div>
                   <p className="text-sm font-bold text-stone-900">{order.farmName ?? order.farmerName}</p>
@@ -141,7 +141,7 @@ export function CheckoutPage() {
 
   if (!cart || cart.items.length === 0) {
     return (
-      <Container className="py-16">
+      <Container className="py-10 sm:py-16">
         <EmptyState
           icon={<ShoppingBasket className="h-7 w-7" />}
           title="Nothing to check out"
@@ -171,19 +171,19 @@ export function CheckoutPage() {
   const grandTotal = cart.subtotal + deliveryTotal;
 
   return (
-    <Container className="py-8">
+    <Container className="py-6 sm:py-8">
       <p className="text-xs font-bold tracking-widest text-emerald-600 uppercase">Final step</p>
-      <h1 className="mt-1 text-2xl font-extrabold text-stone-900 sm:text-3xl">Checkout</h1>
+      <h1 className="mt-1 text-xl font-semibold text-stone-900 sm:text-3xl sm:font-extrabold">Checkout</h1>
       <p className="mt-1 text-sm text-stone-500">
         {cart.itemCount} item{cart.itemCount === 1 ? "" : "s"} · {groupList.length} farmer
         {groupList.length === 1 ? "" : "s"} · {formatCurrency(grandTotal)} total
       </p>
 
-      <form className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]" onSubmit={submit} noValidate>
-        <div className="space-y-5">
-          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-            <h2 className="flex items-center gap-2 text-lg font-black tracking-tight text-amber-900">
-              <Banknote className="h-5 w-5" aria-hidden />
+      <form className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[1fr_380px]" onSubmit={submit} noValidate>
+        <div className="space-y-4 sm:space-y-5">
+          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 sm:p-5">
+            <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-amber-900 sm:text-lg sm:font-black">
+              <Banknote className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
               Cash on delivery
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-amber-800">
@@ -192,12 +192,12 @@ export function CheckoutPage() {
             </p>
           </section>
 
-          <section className="surface-card p-5">
-            <h2 className="flex items-center gap-2 text-lg font-black tracking-tight text-stone-950">
-              <MapPin className="h-5 w-5 text-emerald-600" aria-hidden />
+          <section className="surface-card p-3.5 sm:p-5">
+            <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-stone-950 sm:text-lg sm:font-black">
+              <MapPin className="h-4 w-4 text-emerald-600 sm:h-5 sm:w-5" aria-hidden />
               Delivery details
             </h2>
-            <div className="mt-4 space-y-4">
+            <div className="mt-3 space-y-3 sm:mt-4 sm:space-y-4">
               <Textarea
                 label="Delivery address"
                 required
@@ -229,14 +229,14 @@ export function CheckoutPage() {
             </div>
           </section>
 
-          <section className="surface-card p-5">
-            <h2 className="flex items-center gap-2 text-lg font-black tracking-tight text-stone-950">
-              <Truck className="h-5 w-5 text-emerald-600" aria-hidden />
+          <section className="surface-card p-3.5 sm:p-5">
+            <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-stone-950 sm:text-lg sm:font-black">
+              <Truck className="h-4 w-4 text-emerald-600 sm:h-5 sm:w-5" aria-hidden />
               Items in this checkout
             </h2>
-            <div className="mt-4 space-y-4">
+            <div className="mt-3 space-y-3 sm:mt-4 sm:space-y-4">
               {groupList.map((group, index) => (
-                <div key={group.farmerName + index} className="rounded-xl border border-stone-100 bg-stone-50/60 p-3">
+                <div key={group.farmerName + index} className="rounded-xl border border-stone-100 bg-stone-50/60 p-2.5 sm:p-3">
                   <p className="flex items-center justify-between text-sm font-bold text-stone-900">
                     {group.farmerName}
                     <span>{formatCurrency(group.subtotal)}</span>
@@ -263,8 +263,8 @@ export function CheckoutPage() {
           </section>
         </div>
 
-        <aside className="surface-card h-fit p-5 lg:sticky lg:top-24">
-          <h2 className="text-lg font-black tracking-tight text-stone-950">Bill summary</h2>
+        <aside className="surface-card h-fit p-3.5 sm:p-5 lg:sticky lg:top-24">
+          <h2 className="text-base font-semibold tracking-tight text-stone-950 sm:text-lg sm:font-black">Bill summary</h2>
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-stone-500">Items subtotal</dt>

@@ -23,7 +23,7 @@ export function StatusStepper({
     return (
       <div
         className={cn(
-          "rounded-2xl border p-4",
+          "rounded-2xl border p-3 sm:p-4",
           status === "CANCELLED" ? "border-stone-200 bg-stone-50" : "border-rose-200 bg-rose-50",
         )}
         role="status"
@@ -54,7 +54,7 @@ export function StatusStepper({
             {index > 0 && (
               <span
                 className={cn(
-                  "absolute top-4 right-1/2 h-0.5 w-full",
+                  "absolute top-3.5 right-1/2 h-0.5 w-full sm:top-4",
                   reached ? "bg-emerald-500" : "bg-stone-200",
                 )}
                 aria-hidden
@@ -62,17 +62,17 @@ export function StatusStepper({
             )}
             <span
               className={cn(
-                "relative z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold",
+                "relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 text-[11px] font-semibold sm:h-8 sm:w-8 sm:text-xs sm:font-bold",
                 completed && "border-emerald-600 bg-emerald-600 text-white",
                 current && "border-emerald-600 bg-white text-emerald-700 ring-4 ring-emerald-100",
                 !reached && "border-stone-200 bg-white text-stone-400",
               )}
             >
-              {completed ? <Check className="h-4 w-4" aria-hidden /> : index + 1}
+              {completed ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden /> : index + 1}
             </span>
             <span
               className={cn(
-                "mt-2 text-[11px] font-semibold sm:text-xs",
+                "mt-1.5 text-[10px] font-medium sm:mt-2 sm:text-xs sm:font-semibold",
                 reached ? "text-stone-900" : "text-stone-400",
               )}
             >

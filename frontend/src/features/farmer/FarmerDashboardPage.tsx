@@ -45,7 +45,7 @@ export function FarmerDashboardPage() {
   const firstName = user?.name.split(" ")[0] ?? "farmer";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <PageHeading
         eyebrow={user?.farmName ?? "Farmer workspace"}
         title={`Welcome back, ${firstName}`}
@@ -58,7 +58,7 @@ export function FarmerDashboardPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="Active products"
           value={formatNumber(dashboard.activeProducts)}
@@ -89,32 +89,32 @@ export function FarmerDashboardPage() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
         <Link
           to="/farmer/products"
-          className="group flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+          className="group flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm transition hover:border-emerald-300 sm:p-5"
         >
           <div>
-            <p className="text-sm font-extrabold text-stone-900">Manage your products</p>
+            <p className="text-xs font-semibold text-stone-900 sm:text-sm sm:font-extrabold">Manage your products</p>
             <p className="mt-1 text-xs text-stone-500">Edit prices, stock and photos.</p>
           </div>
-          <ArrowRight className="h-5 w-5 text-stone-300 transition group-hover:translate-x-1 group-hover:text-emerald-600" aria-hidden />
+          <ArrowRight className="h-4 w-4 text-stone-300 transition group-hover:translate-x-1 group-hover:text-emerald-600 sm:h-5 sm:w-5" aria-hidden />
         </Link>
         <Link
           to="/farmer/orders"
-          className="group flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+          className="group flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm transition hover:border-emerald-300 sm:p-5"
         >
           <div>
-            <p className="text-sm font-extrabold text-stone-900">Advance deliveries</p>
+            <p className="text-xs font-semibold text-stone-900 sm:text-sm sm:font-extrabold">Advance deliveries</p>
             <p className="mt-1 text-xs text-stone-500">Confirm, dispatch and mark delivered.</p>
           </div>
-          <Truck className="h-5 w-5 text-stone-300 transition group-hover:text-emerald-600" aria-hidden />
+          <Truck className="h-4 w-4 text-stone-300 transition group-hover:text-emerald-600 sm:h-5 sm:w-5" aria-hidden />
         </Link>
       </div>
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-stone-900">Recent orders</h2>
+          <h2 className="text-base font-semibold text-stone-900 sm:text-lg sm:font-extrabold">Recent orders</h2>
           <Link to="/farmer/orders" className="text-sm font-semibold text-emerald-700 hover:underline">
             View all
           </Link>

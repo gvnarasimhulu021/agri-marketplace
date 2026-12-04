@@ -82,7 +82,7 @@ export function Navbar() {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    cn("nav-pill px-3.5 py-2 text-sm text-stone-600", isActive && "active");
+    cn("nav-pill px-3 py-1.5 text-xs text-stone-600 sm:px-3.5 sm:py-2 sm:text-sm", isActive && "active");
 
   return (
     <header className="app-header sticky top-0 z-40">
@@ -99,12 +99,12 @@ export function Navbar() {
         </Container>
       </div>
       <Container>
-        <div className="flex h-[72px] items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-3" aria-label="AgriMarket home">
-            <span className="brand-icon h-10 w-10">
-              <Wheat className="h-5 w-5" aria-hidden />
+        <div className="flex h-16 items-center justify-between gap-2 sm:h-[72px] sm:gap-4">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="AgriMarket home">
+            <span className="brand-icon h-9 w-9 sm:h-10 sm:w-10">
+              <Wheat className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
             </span>
-            <span className="text-xl font-black tracking-tight text-stone-900">
+            <span className="text-lg font-semibold tracking-tight text-stone-900 sm:text-xl sm:font-black">
               Agri<span className="text-emerald-700">Market</span>
             </span>
           </Link>
@@ -205,8 +205,8 @@ export function Navbar() {
 
           <div className="flex items-center gap-2 md:hidden">
             {isBuyer && (
-              <Link to="/cart" className="relative rounded-xl border border-stone-200 p-2.5 text-stone-600" aria-label="Cart">
-                <ShoppingBasket className="h-5 w-5" aria-hidden />
+              <Link to="/cart" className="relative rounded-xl border border-stone-200 p-2 text-stone-600 sm:p-2.5" aria-label="Cart">
+                <ShoppingBasket className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
                 {Boolean(cart?.itemCount) && (
                   <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-stone-950">
                     {cart?.itemCount}
@@ -217,11 +217,11 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
-              className="rounded-xl border border-stone-200 p-2.5 text-stone-700"
+              className="rounded-xl border border-stone-200 p-2 text-stone-700 sm:p-2.5"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+              {mobileOpen ? <X className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden /> : <Menu className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />}
             </button>
           </div>
         </div>
@@ -249,10 +249,10 @@ export function Navbar() {
             <div className="mt-3 border-t border-stone-100 pt-3">
               {user ? (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-bold text-stone-900">{user.name}</p>
-                      <p className="text-xs text-stone-500">{user.email}</p>
+                  <div className="flex min-w-0 items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-stone-900">{user.name}</p>
+                      <p className="truncate text-xs text-stone-500">{user.email}</p>
                     </div>
                     <Badge tone={user.role === "ADMIN" ? "indigo" : user.role === "FARMER" ? "emerald" : "sky"}>
                       {user.role}

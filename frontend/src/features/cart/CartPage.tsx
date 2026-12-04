@@ -57,7 +57,7 @@ export function CartPage() {
 
   if (isError) {
     return (
-      <Container className="py-16">
+      <Container className="py-10 sm:py-16">
         <EmptyState
           icon={<ShoppingBasket className="h-7 w-7" />}
           title="Could not load your cart"
@@ -70,7 +70,7 @@ export function CartPage() {
 
   if (!cart || cart.items.length === 0) {
     return (
-      <Container className="py-16">
+      <Container className="py-10 sm:py-16">
         <EmptyState
           icon={<ShoppingBasket className="h-7 w-7" />}
           title="Your cart is empty"
@@ -98,11 +98,11 @@ export function CartPage() {
   const orderCount = groups.size;
 
   return (
-    <Container className="py-8">
+    <Container className="py-6 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-bold tracking-widest text-emerald-600 uppercase">Your basket</p>
-          <h1 className="mt-1 text-2xl font-extrabold text-stone-900 sm:text-3xl">Shopping cart</h1>
+          <h1 className="mt-1 text-xl font-semibold text-stone-900 sm:text-3xl sm:font-extrabold">Shopping cart</h1>
           <p className="mt-1 text-sm text-stone-500">
             {cart.itemCount} item{cart.itemCount === 1 ? "" : "s"} across {orderCount} farmer
             {orderCount === 1 ? "" : "s"}
@@ -119,7 +119,7 @@ export function CartPage() {
         </Button>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="mt-5 grid gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-3">
           {cart.items.map((item) => {
             const unavailable = item.productStatus !== "ACTIVE";
@@ -128,9 +128,9 @@ export function CartPage() {
             return (
               <div
                 key={item.id}
-                className="surface-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center"
+                className="surface-card flex flex-col gap-3 p-3.5 sm:gap-4 sm:p-4 sm:flex-row sm:items-center"
               >
-                <Link to={`/products/${item.productId}`} className="h-24 w-full shrink-0 overflow-hidden rounded-xl sm:w-24">
+                <Link to={`/products/${item.productId}`} className="h-20 w-full shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-24">
                   <ProductImage src={item.imageUrl} alt={item.title} fallbackSeed={item.title} />
                 </Link>
                 <div className="min-w-0 flex-1">
@@ -193,8 +193,8 @@ export function CartPage() {
           })}
         </div>
 
-        <aside className="surface-card h-fit p-5 lg:sticky lg:top-24">
-          <h2 className="text-lg font-black tracking-tight text-stone-950">Order summary</h2>
+        <aside className="surface-card h-fit p-3.5 sm:p-5 lg:sticky lg:top-24">
+          <h2 className="text-base font-semibold tracking-tight text-stone-950 sm:text-lg sm:font-black">Order summary</h2>
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-stone-500">Subtotal</dt>

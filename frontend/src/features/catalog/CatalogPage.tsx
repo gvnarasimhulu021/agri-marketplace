@@ -155,7 +155,7 @@ export function CatalogPage() {
   return (
     <div>
       <section className="hero-panel">
-        <Container className="relative grid gap-12 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
+        <Container className="relative grid gap-8 py-10 sm:gap-12 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
           <div className="max-w-2xl">
             <p className="hero-eyebrow">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden />
@@ -164,12 +164,12 @@ export function CatalogPage() {
 
             {user ? (
               <>
-                <h1 className="mt-5 text-3xl leading-[1.08] font-black tracking-tight sm:text-4xl lg:text-5xl">
+                <h1 className="mt-4 text-2xl leading-tight font-semibold tracking-tight sm:mt-5 sm:text-4xl sm:font-black sm:leading-[1.08] lg:text-5xl">
                   Hi {firstName},
                   <br />
                   <span className="hero-accent">what&apos;s fresh today?</span>
                 </h1>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-emerald-50/85">
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-emerald-50/85 sm:mt-4 sm:text-base">
                   {user.role === "BUYER"
                     ? "Pick today's harvest from verified local farms. Pay cash when it arrives."
                     : user.role === "FARMER"
@@ -179,12 +179,12 @@ export function CatalogPage() {
               </>
             ) : (
               <>
-                <h1 className="mt-5 text-4xl leading-[1.04] font-black tracking-tight sm:text-5xl lg:text-6xl">
+                <h1 className="mt-4 text-3xl leading-tight font-semibold tracking-tight sm:mt-5 sm:text-5xl sm:font-black sm:leading-[1.04] lg:text-6xl">
                   Farm-fresh produce,
                   <br />
                   <span className="hero-accent">delivered to your door.</span>
                 </h1>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-emerald-50/85 sm:text-lg">
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-emerald-50/85 sm:mt-5 sm:text-lg">
                   Seasonal vegetables, fruits, grains and dairy from verified local farmers, delivered
                   fresh to your door. Pay cash when your order arrives.
                 </p>
@@ -192,7 +192,7 @@ export function CatalogPage() {
             )}
 
             <form
-              className="hero-search mt-8 flex max-w-xl items-center gap-2 rounded-2xl p-2"
+              className="hero-search mt-6 flex max-w-xl items-center gap-1.5 rounded-2xl p-1.5 sm:mt-8 sm:gap-2 sm:p-2"
               onSubmit={(event) => {
                 event.preventDefault();
                 updateParams({ q: search.trim() || undefined });
@@ -203,13 +203,13 @@ export function CatalogPage() {
                 Search produce
               </label>
               <div className="flex min-w-0 flex-1 items-center gap-2 px-2">
-                <Search className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden />
+                <Search className="h-4 w-4 shrink-0 text-emerald-700 sm:h-5 sm:w-5" aria-hidden />
                 <input
                   id="catalog-search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search tomatoes, mangoes, rice…"
-                  className="min-w-0 flex-1 bg-transparent py-2 text-sm font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent py-1.5 text-xs font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none sm:py-2 sm:text-sm"
                 />
               </div>
               <Button type="submit" size="lg" className="shrink-0">
@@ -351,11 +351,11 @@ export function CatalogPage() {
         </div>
       </Container>
 
-      <Container className="py-9">
+      <Container className="py-7 sm:py-9">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="section-eyebrow">Shop the harvest</p>
-            <h2 className="mt-1 text-2xl font-black tracking-tight text-stone-950">Browse by category</h2>
+            <h2 className="mt-1 text-xl font-semibold tracking-tight text-stone-950 sm:text-2xl sm:font-black">Browse by category</h2>
           </div>
           <p className="max-w-md text-sm text-stone-500">
             Hand-picked listings from farms across India, updated through the day.

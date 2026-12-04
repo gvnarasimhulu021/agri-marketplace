@@ -14,7 +14,7 @@ export function CategoryPills({
   const all = [{ value: "", label: "All produce", count: total }, ...options];
 
   return (
-    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter by category">
+    <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:gap-2" role="group" aria-label="Filter by category">
       {all.map((option) => {
         const active = value === option.value;
         return (
@@ -23,7 +23,7 @@ export function CategoryPills({
             type="button"
             onClick={() => onChange(option.value)}
             aria-pressed={active}
-            className={cn("category-chip flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-semibold", active && "active")}
+            className={cn("category-chip flex shrink-0 items-center gap-1.5 px-3 py-2 text-xs font-medium sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm sm:font-semibold", active && "active")}
           >
             {option.label}
             <span className="chip-count">

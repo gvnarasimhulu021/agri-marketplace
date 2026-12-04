@@ -51,7 +51,7 @@ export function AdminDashboardPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <PageHeading
         eyebrow="Admin console"
         title="Marketplace overview"
@@ -64,7 +64,7 @@ export function AdminDashboardPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="Total users"
           value={formatNumber(dashboard.totalUsers)}
@@ -95,9 +95,9 @@ export function AdminDashboardPage() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-          <h2 className="text-base font-extrabold text-stone-900">Orders by status</h2>
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm sm:p-5">
+          <h2 className="text-sm font-semibold text-stone-900 sm:text-base sm:font-extrabold">Orders by status</h2>
           <p className="mt-1 text-xs text-stone-500">All-time distribution across the marketplace.</p>
           <div className="mt-4 space-y-3">
             {ORDER_STATUS_OPTIONS.map((option) => {
@@ -130,9 +130,9 @@ export function AdminDashboardPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm sm:p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-stone-900">Recent users</h2>
+            <h2 className="text-sm font-semibold text-stone-900 sm:text-base sm:font-extrabold">Recent users</h2>
             <Link to="/admin/users" className="text-sm font-semibold text-emerald-700 hover:underline">
               Manage
             </Link>
@@ -143,11 +143,11 @@ export function AdminDashboardPage() {
             <ul className="mt-3 divide-y divide-stone-100">
               {dashboard.recentUsers.map((user) => (
                 <li key={user.id} className="flex items-center gap-3 py-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-xs font-bold text-stone-600">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-[11px] font-semibold text-stone-600 sm:h-9 sm:w-9 sm:text-xs sm:font-bold">
                     {initials(user.name)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-stone-900">{user.name}</p>
+                    <p className="truncate text-xs font-semibold text-stone-900 sm:text-sm sm:font-bold">{user.name}</p>
                     <p className="truncate text-xs text-stone-500">{user.email}</p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
@@ -190,29 +190,29 @@ export function AdminDashboardPage() {
         )}
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
         <Link
           to="/admin/users"
-          className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+          className="group rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm transition hover:border-emerald-300 sm:p-5"
         >
-          <Users className="h-5 w-5 text-emerald-600" aria-hidden />
-          <p className="mt-2 text-sm font-extrabold text-stone-900">Approve &amp; block users</p>
+          <Users className="h-4 w-4 text-emerald-600 sm:h-5 sm:w-5" aria-hidden />
+          <p className="mt-2 text-xs font-semibold text-stone-900 sm:text-sm sm:font-extrabold">Approve &amp; block users</p>
           <p className="mt-1 text-xs text-stone-500">Keep the marketplace trustworthy.</p>
         </Link>
         <Link
           to="/admin/products"
-          className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+          className="group rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm transition hover:border-emerald-300 sm:p-5"
         >
-          <Sprout className="h-5 w-5 text-emerald-600" aria-hidden />
-          <p className="mt-2 text-sm font-extrabold text-stone-900">Moderate products</p>
+          <Sprout className="h-4 w-4 text-emerald-600 sm:h-5 sm:w-5" aria-hidden />
+          <p className="mt-2 text-xs font-semibold text-stone-900 sm:text-sm sm:font-extrabold">Moderate products</p>
           <p className="mt-1 text-xs text-stone-500">Block or restore listings instantly.</p>
         </Link>
         <Link
           to="/admin/orders"
-          className="group rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300"
+          className="group rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm transition hover:border-emerald-300 sm:p-5"
         >
-          <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden />
-          <p className="mt-2 text-sm font-extrabold text-stone-900">Override order status</p>
+          <CheckCircle2 className="h-4 w-4 text-emerald-600 sm:h-5 sm:w-5" aria-hidden />
+          <p className="mt-2 text-xs font-semibold text-stone-900 sm:text-sm sm:font-extrabold">Override order status</p>
           <p className="mt-1 text-xs text-stone-500">Step in when a delivery stalls.</p>
         </Link>
       </section>

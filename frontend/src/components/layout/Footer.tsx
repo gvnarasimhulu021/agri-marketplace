@@ -11,7 +11,7 @@ export function Footer() {
 
   return (
     <footer className="app-footer mt-16">
-      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
+      <Container className="grid gap-8 py-9 sm:grid-cols-2 sm:gap-10 sm:py-12 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
         <div className="max-w-sm">
           <div className="flex items-center gap-2.5">
             <span className="brand-icon h-9 w-9">
@@ -74,7 +74,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 sm:p-4">
           <p className="flex items-center gap-2 text-sm font-extrabold text-white">
             <Sprout className="h-4 w-4 text-amber-300" aria-hidden />
             Grown with care

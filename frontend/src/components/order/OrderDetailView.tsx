@@ -34,8 +34,8 @@ export function OrderDetailView({
   const paymentLabel = paid ? "Paid on delivery" : "Cash on delivery";
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+    <div className="space-y-4 sm:space-y-6">
+      <section className="rounded-3xl border border-stone-200 bg-white p-3.5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -47,7 +47,7 @@ export function OrderDetailView({
                 </span>
               )}
             </div>
-            <h1 className="mt-1 text-xl font-extrabold text-stone-900 sm:text-2xl">
+            <h1 className="mt-1 text-lg font-semibold text-stone-900 sm:text-2xl sm:font-extrabold">
               Order from {counterparty}
             </h1>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
@@ -56,13 +56,13 @@ export function OrderDetailView({
               {order.items.length === 1 ? "" : "s"} · {paymentLabel}
             </p>
           </div>
-          <div className="flex flex-col items-end gap-1.5">
+          <div className="flex flex-col items-end gap-1">
             <OrderStatusBadge status={order.status} />
             <p className="text-lg font-extrabold text-stone-900">{formatCurrency(order.totalAmount)}</p>
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-stone-100 bg-stone-50/60 p-4">
+        <div className="mt-4 rounded-2xl border border-stone-100 bg-stone-50/60 p-2.5 sm:mt-6 sm:p-4">
           <StatusStepper status={order.status} history={order.history} />
         </div>
 
@@ -73,9 +73,9 @@ export function OrderDetailView({
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-6">
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-4 sm:space-y-6">
+          <section className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm sm:p-5">
             <h2 className="text-base font-extrabold text-stone-900">Items</h2>
             <div className="mt-4 divide-y divide-stone-100">
               {order.items.map((item) => (
@@ -94,7 +94,7 @@ export function OrderDetailView({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm sm:p-5">
             <h2 className="text-base font-extrabold text-stone-900">Status history</h2>
             <div className="mt-4">
               <StatusTimeline history={order.history} />
@@ -103,7 +103,7 @@ export function OrderDetailView({
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm sm:p-5">
             <h2 className="text-base font-extrabold text-stone-900">Delivery</h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div>
@@ -150,7 +150,7 @@ export function OrderDetailView({
             </p>
           </section>
 
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm sm:p-5">
             <h2 className="text-base font-extrabold text-stone-900">Payment</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between">
@@ -185,7 +185,7 @@ export function OrderDetailView({
           </section>
 
           {actions && (
-            <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5">
+            <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5 sm:p-5">
               <h2 className="text-sm font-extrabold text-emerald-900">Manage this order</h2>
               <p className="mt-1 text-xs leading-relaxed text-emerald-800/80">
                 {viewer === "BUYER"
