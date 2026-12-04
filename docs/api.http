@@ -1,0 +1,303 @@
+# AgriMarket - API smoke test collection
+# Works with VS Code "REST Client" or IntelliJ HTTP Client.
+# Start the backend first:  cd backend && .\mvnw.cmd spring-boot:run
+#
+# Demo accounts (dev profile):
+#   admin@agrimarket.local / Admin@123
+#   ravi@farm.local        / Farmer@123
+#   buyer@demo.local       / Buyer@123
+
+@baseUrl = http://localhost:8080
+@token = PASTE_TOKEN_HERE
+
+### 1. Register a buyer
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Asha Kulkarni",
+  "email": "asha@demo.local",
+  "password": "Buyer@123",
+  "phone": "9876500011",
+  "role": "BUYER",
+  "city": "Pune",
+  "state": "Maharashtra"
+}
+
+### 2. Register a farmer
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sunil Jadhav",
+  "email": "sunil@farm.local",
+  "password": "Farmer@123",
+  "phone": "9876500022",
+  "role": "FARMER",
+  "farmName": "Jadhav Farm",
+  "farmAddress": "Baramati, Pune",
+  "city": "Pune",
+  "state": "Maharashtra"
+}
+
+### 3. Login (copy the token into @token above)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "buyer@demo.local",
+  "password": "Buyer@123"
+}
+
+### 4. Current user
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 5. Should return 403 for a buyer
+GET {{baseUrl}}/api/admin/dashboard
+Authorization: Bearer {{token}}
+
+### 6. Should return 401 without a token
+GET {{baseUrl}}/api/auth/me
+
+### 7. Should return 400 with field-level errors
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "A",
+  "email": "not-an-email",
+  "password": "short",
+  "role": "BUYER"
+}
+
+# ===========================================================================
+# Step 2 - Marketplace (products, cart, checkout, payments, orders, admin)
+# Log in as each demo user and paste the returned token into the variables
+# below. The farmer steps use ravi@farm.local.
+# ===========================================================================
+
+@buyerToken = PASTE_BUYER_TOKEN
+@farmerToken = PASTE_FARMER_TOKEN
+@adminToken = PASTE_ADMIN_TOKEN
+@productId = 1
+@orderId = 1
+@cartItemId = 1
+
+### 8. Public catalog - search, filter, sort, paginate
+GET {{baseUrl}}/api/products?q=tomato&category=VEGETABLES&location=Nashik&minPrice=10&maxPrice=100&sort=price_asc&page=0&size=12
+
+### 9. Public product detail
+GET {{baseUrl}}/api/products/{{productId}}
+
+### 10. Category facets (counts of visible products)
+GET {{baseUrl}}/api/products/categories
+
+### 11. Harvest-location facets
+GET {{baseUrl}}/api/products/locations
+
+### 12. Reviews are reserved but not implemented (501)
+GET {{baseUrl}}/api/products/{{productId}}/reviews
+
+### 13. Farmer - list own products
+GET {{baseUrl}}/api/farmer/products?page=0&size=12
+Authorization: Bearer {{farmerToken}}
+
+### 14. Farmer - create a product
+POST {{baseUrl}}/api/farmer/products
+Authorization: Bearer {{farmerToken}}
+Content-Type: application/json
+
+{
+  "title": "Sweet Corn",
+  "description": "Picked this morning from the farm.",
+  "category": "VEGETABLES",
+  "pricePerUnit": 35.00,
+  "unit": "KG",
+  "stockQuantity": 50,
+  "harvestLocation": "Nashik, Maharashtra",
+  "imageUrl": "https://placehold.co/600x400?text=Sweet+Corn"
+}
+
+### 15. Farmer - update a product
+PUT {{baseUrl}}/api/farmer/products/{{productId}}
+Authorization: Bearer {{farmerToken}}
+Content-Type: application/json
+
+{
+  "title": "Organic Tomatoes",
+  "description": "Farm-fresh tomatoes, no pesticides.",
+  "category": "VEGETABLES",
+  "pricePerUnit": 34.00,
+  "unit": "KG",
+  "stockQuantity": 100,
+  "harvestLocation": "Nashik, Maharashtra",
+  "imageUrl": "https://placehold.co/600x400?text=Organic+Tomatoes"
+}
+
+### 16. Farmer - update stock only
+PATCH {{baseUrl}}/api/farmer/products/{{productId}}/stock
+Authorization: Bearer {{farmerToken}}
+Content-Type: application/json
+
+{
+  "stockQuantity": 0
+}
+
+### 17. Farmer - upload a product image (multipart)
+POST {{baseUrl}}/api/farmer/products/{{productId}}/image
+Authorization: Bearer {{farmerToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="tomato.png"
+Content-Type: image/png
+
+< ./tomato.png
+--WebAppBoundary--
+
+### 18. Farmer - delete a product (204; soft-delete if already ordered)
+DELETE {{baseUrl}}/api/farmer/products/{{productId}}
+Authorization: Bearer {{farmerToken}}
+
+### 19. Buyer - view cart
+GET {{baseUrl}}/api/cart
+Authorization: Bearer {{buyerToken}}
+
+### 20. Buyer - add to cart (upsert; quantity capped at stock)
+POST {{baseUrl}}/api/cart/items
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "productId": {{productId}},
+  "quantity": 2
+}
+
+### 21. Buyer - change cart quantity
+PATCH {{baseUrl}}/api/cart/items/{{cartItemId}}
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "quantity": 3
+}
+
+### 22. Buyer - remove a cart line
+DELETE {{baseUrl}}/api/cart/items/{{cartItemId}}
+Authorization: Bearer {{buyerToken}}
+
+### 23. Buyer - empty the cart
+DELETE {{baseUrl}}/api/cart
+Authorization: Bearer {{buyerToken}}
+
+### 24. Buyer - cash-on-delivery checkout (one order per farmer, shared checkoutGroupId)
+POST {{baseUrl}}/api/orders/checkout
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "deliveryAddress": "12, MG Road, Pune 411001",
+  "deliveryPhone": "9876543210",
+  "deliveryNotes": "Call before arriving"
+}
+
+### 25. Buyer - order history
+GET {{baseUrl}}/api/orders?status=PENDING&page=0&size=12
+Authorization: Bearer {{buyerToken}}
+
+### 26. Buyer - order detail with status history
+GET {{baseUrl}}/api/orders/{{orderId}}
+Authorization: Bearer {{buyerToken}}
+
+### 27. Buyer - cancel a PENDING order (restocks)
+PATCH {{baseUrl}}/api/orders/{{orderId}}/cancel
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Changed my mind"
+}
+
+### 28. Farmer - KPI dashboard
+GET {{baseUrl}}/api/farmer/dashboard
+Authorization: Bearer {{farmerToken}}
+
+### 29. Farmer - incoming orders
+GET {{baseUrl}}/api/farmer/orders?status=PENDING&page=0&size=12
+Authorization: Bearer {{farmerToken}}
+
+### 30. Farmer - advance an order
+PATCH {{baseUrl}}/api/farmer/orders/{{orderId}}/status
+Authorization: Bearer {{farmerToken}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED",
+  "note": "Packed and ready"
+}
+
+### 31. Admin - dashboard aggregates
+GET {{baseUrl}}/api/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+### 32. Admin - list users
+GET {{baseUrl}}/api/admin/users?role=FARMER&status=ACTIVE&q=ravi&page=0&size=12
+Authorization: Bearer {{adminToken}}
+
+### 33. Admin - user detail with counts
+GET {{baseUrl}}/api/admin/users/2
+Authorization: Bearer {{adminToken}}
+
+### 34. Admin - approve a pending farmer / block or unblock
+PATCH {{baseUrl}}/api/admin/users/2/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "ACTIVE",
+  "reason": "Documents verified"
+}
+
+### 35. Admin - edit profile fields
+PATCH {{baseUrl}}/api/admin/users/2
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Ravi Patil",
+  "phone": "9811111111",
+  "farmName": "Ravi Farms",
+  "city": "Nashik"
+}
+
+### 36. Admin - block a user (DELETE is a soft block)
+DELETE {{baseUrl}}/api/admin/users/2
+Authorization: Bearer {{adminToken}}
+
+### 37. Admin - moderate products
+GET {{baseUrl}}/api/admin/products?status=BLOCKED&page=0&size=12
+Authorization: Bearer {{adminToken}}
+
+### 38. Admin - block or restore a product
+PATCH {{baseUrl}}/api/admin/products/{{productId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "BLOCKED"
+}
+
+### 39. Admin - monitor all orders
+GET {{baseUrl}}/api/admin/orders?status=PENDING&page=0&size=12
+Authorization: Bearer {{adminToken}}
+
+### 40. Admin - override order status
+PATCH {{baseUrl}}/api/admin/orders/{{orderId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED",
+  "note": "Verified with the farmer by phone"
+}
