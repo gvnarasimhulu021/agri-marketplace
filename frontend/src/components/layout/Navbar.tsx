@@ -7,6 +7,8 @@ import {
   LogOut,
   Menu,
   Package,
+  Plus,
+  Search,
   ShoppingBasket,
   Sparkles,
   Users,
@@ -25,6 +27,7 @@ interface NavItem {
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
+  end?: boolean;
 }
 
 function navigationFor(role: string | undefined): NavItem[] {
@@ -73,6 +76,22 @@ export function Navbar() {
 
   const items = navigationFor(user?.role);
   const isBuyer = user?.role === "BUYER";
+  const mobileItems: NavItem[] =
+    user?.role === "ADMIN"
+      ? [{ to: "/", label: "Browse", icon: Search, end: true }, ...items]
+      : user?.role === "FARMER"
+        ? [
+            { to: "/farmer/products", label: "My Produce", icon: Package, end: true },
+            { to: "/farmer/products/new", label: "Add Produce", icon: Plus, end: true },
+            { to: "/farmer/orders", label: "Orders", icon: ClipboardList, end: true },
+          ]
+        : user?.role === "BUYER"
+          ? [
+              { to: "/", label: "Browse", icon: Search, end: true },
+              { to: "/orders", label: "My Orders", icon: ClipboardList },
+              { to: "/cart", label: "Cart", icon: ShoppingBasket, end: true },
+            ]
+          : [{ to: "/", label: "Browse", icon: Search, end: true }];
 
   const handleLogout = () => {
     logout();
@@ -229,51 +248,65 @@ export function Navbar() {
 
       {mobileOpen && (
         <div className="border-t border-stone-200 bg-white md:hidden">
-          <Container className="space-y-1 py-3">
-            <NavLink to="/" end className={navLinkClass}>
-              Browse
-            </NavLink>
-            {items.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.to === "/farmer" || item.to === "/admin"} className={navLinkClass}>
-                <span className="flex items-center gap-2">
-                  <item.icon className="h-4 w-4" aria-hidden />
-                  {item.label}
-                </span>
-              </NavLink>
-            ))}
-            {isBuyer && (
-              <NavLink to="/orders" className={navLinkClass}>
-                My orders
-              </NavLink>
-            )}
-            <div className="mt-3 border-t border-stone-100 pt-3">
-              {user ? (
-                <div className="space-y-2">
-                  <div className="flex min-w-0 items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-stone-900">{user.name}</p>
-                      <p className="truncate text-xs text-stone-500">{user.email}</p>
+          <div className="max-h-[calc(100dvh_-_4rem)] overflow-y-auto overscroll-contain">
+            <Container className="py-3">
+              <nav className="flex w-full flex-col gap-1" aria-label="Mobile">
+                {mobileItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end ?? (item.to === "/admin" || item.to === "/farmer")}
+                    className={({ isActive }) =>
+                      cn(
+                        "nav-pill flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-600 transition",
+                        isActive && "active",
+                      )
+                    }
+                  >
+                    <item.icon className="h-4 w-4 shrink-0" aria-hidden />
+                    <span>{item.label}</span>
+                    {item.to === "/cart" && Boolean(cart?.itemCount) && (
+                      <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                        {cart?.itemCount}
+                      </span>
+                    )}
+                  </NavLink>
+                ))}
+              </nav>
+              <div className="mt-3 border-t border-stone-100 pt-3">
+                {user ? (
+                  <>
+                    <div className="mb-3 flex min-w-0 items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-stone-900">{user.name}</p>
+                        <p className="truncate text-xs text-stone-500">{user.email}</p>
+                      </div>
+                      <Badge tone={user.role === "ADMIN" ? "indigo" : user.role === "FARMER" ? "emerald" : "sky"}>
+                        {user.role}
+                      </Badge>
                     </div>
-                    <Badge tone={user.role === "ADMIN" ? "indigo" : user.role === "FARMER" ? "emerald" : "sky"}>
-                      {user.role}
-                    </Badge>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className={cn(buttonClasses("outline", "md"), "w-full justify-start gap-2 text-rose-600")}
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden />
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link to="/login" className={buttonClasses("outline", "md")}>
+                      Log in
+                    </Link>
+                    <Link to="/register" className={buttonClasses("primary", "md")}>
+                      Sign up
+                    </Link>
                   </div>
-                  <button type="button" onClick={handleLogout} className={cn(buttonClasses("outline", "md"), "w-full text-rose-600")}>
-                    Sign out
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <Link to="/login" className={buttonClasses("outline", "md")}>
-                    Log in
-                  </Link>
-                  <Link to="/register" className={buttonClasses("primary", "md")}>
-                    Sign up
-                  </Link>
-                </div>
-              )}
-            </div>
-          </Container>
+                )}
+              </div>
+            </Container>
+          </div>
         </div>
       )}
     </header>

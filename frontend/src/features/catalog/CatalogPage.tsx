@@ -56,6 +56,8 @@ export function CatalogPage() {
 
   const [search, setSearch] = useState(q);
   const debouncedSearch = useDebounce(search, 400);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const preserveSearchFocusRef = useRef(false);
 
   const updateParams = useCallback(
     (updates: Record<string, string | undefined>, resetPage = true) => {
@@ -75,14 +77,37 @@ export function CatalogPage() {
     [setSearchParams],
   );
 
+  const isCompactBrowse = Boolean(user || q || category || location || minPrice || maxPrice || sort !== "newest");
+  const scrollToTop = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+  const previousQueryRef = useRef(q);
+  const previousCompactModeRef = useRef(isCompactBrowse);
+
   useEffect(() => {
-    if (debouncedSearch.trim() === q) return;
-    updateParams({ q: debouncedSearch.trim() || undefined });
-  }, [debouncedSearch, q, updateParams]);
+    if (previousQueryRef.current !== q) {
+      previousQueryRef.current = q;
+      return;
+    }
+
+    const nextQuery = debouncedSearch.trim();
+    if (nextQuery !== search.trim() || nextQuery === q) return;
+    preserveSearchFocusRef.current = document.activeElement === searchInputRef.current;
+    updateParams({ q: nextQuery || undefined });
+    scrollToTop();
+  }, [debouncedSearch, q, search, updateParams, scrollToTop]);
 
   useEffect(() => {
     setSearch(q);
   }, [q]);
+
+  useEffect(() => {
+    if (!previousCompactModeRef.current && isCompactBrowse && preserveSearchFocusRef.current) {
+      searchInputRef.current?.focus({ preventScroll: true });
+    }
+    previousCompactModeRef.current = isCompactBrowse;
+    preserveSearchFocusRef.current = false;
+  }, [isCompactBrowse]);
 
   const productsQuery = useQuery({
     queryKey: ["products", { q, category, location, minPrice, maxPrice, sort, page }],
@@ -113,48 +138,71 @@ export function CatalogPage() {
   if (location) activeChips.push({ key: "location", label: location, clear: { location: undefined } });
   if (minPrice) activeChips.push({ key: "minPrice", label: `Min ₹${minPrice}`, clear: { minPrice: undefined } });
   if (maxPrice) activeChips.push({ key: "maxPrice", label: `Max ₹${maxPrice}`, clear: { maxPrice: undefined } });
+  if (sort !== "newest") {
+    const sortLabel =
+      sort === "price_asc"
+        ? "Price: low to high"
+        : sort === "price_desc"
+          ? "Price: high to low"
+          : "Name A–Z";
+    activeChips.push({ key: "sort", label: `Sort: ${sortLabel}`, clear: { sort: undefined } });
+  }
 
   const resetAll = () => {
     setSearch("");
     setSearchParams(new URLSearchParams(), { replace: true });
+    scrollToTop();
   };
-
-  const resultsRef = useRef<HTMLDivElement>(null);
-  const pendingScrollRef = useRef(false);
-
-  // When a category is picked, bring the filtered grid into view so the
-  // change is visible immediately instead of happening below the fold.
-  const scrollToResults = useCallback(() => {
-    window.setTimeout(() => {
-      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 80);
-  }, []);
 
   const selectCategory = useCallback(
     (value: string | undefined) => {
-      pendingScrollRef.current = true;
       updateParams({ category: value || undefined });
-      scrollToResults();
+      scrollToTop();
     },
-    [updateParams, scrollToResults],
+    [updateParams, scrollToTop],
   );
-
-  // The first scroll can land short while the filtered grid is still loading,
-  // so scroll once more after the new results have rendered.
-  useEffect(() => {
-    if (!pendingScrollRef.current || productsQuery.isFetching) return;
-    pendingScrollRef.current = false;
-    scrollToResults();
-  }, [productsQuery.isFetching, scrollToResults]);
 
   const activeCategoryLabel = category
     ? categoriesQuery.data?.find((option) => option.value === category)?.label ?? category
     : "";
   const firstName = user?.name.split(" ")[0];
+  const searchForm = (
+    <form
+      className={cn(
+        "hero-search flex items-center gap-1.5 p-1.5 sm:gap-2 sm:p-2",
+        isCompactBrowse ? "compact-search w-full max-w-4xl rounded-xl" : "mt-6 max-w-xl rounded-2xl sm:mt-8",
+      )}
+      onSubmit={(event) => {
+        event.preventDefault();
+        preserveSearchFocusRef.current = document.activeElement === searchInputRef.current;
+        updateParams({ q: search.trim() || undefined });
+        scrollToTop();
+      }}
+      role="search"
+    >
+      <label htmlFor="catalog-search" className="sr-only">
+        Search produce
+      </label>
+      <div className="flex min-w-0 flex-1 items-center gap-2 px-2">
+        <Search className="h-4 w-4 shrink-0 text-emerald-700 sm:h-5 sm:w-5" aria-hidden />
+        <input
+          ref={searchInputRef}
+          id="catalog-search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search tomatoes, mangoes, rice…"
+          className="min-w-0 flex-1 bg-transparent py-1.5 text-xs font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none sm:py-2 sm:text-sm"
+        />
+      </div>
+      <Button type="submit" size={isCompactBrowse ? "md" : "lg"} className="shrink-0">
+        Search
+      </Button>
+    </form>
+  );
 
   return (
     <div>
-      <section className="hero-panel">
+      <section className={cn("hero-panel", isCompactBrowse && "hidden")}>
         <Container className="relative grid gap-8 py-10 sm:gap-12 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
           <div className="max-w-2xl">
             <p className="hero-eyebrow">
@@ -191,31 +239,7 @@ export function CatalogPage() {
               </>
             )}
 
-            <form
-              className="hero-search mt-6 flex max-w-xl items-center gap-1.5 rounded-2xl p-1.5 sm:mt-8 sm:gap-2 sm:p-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                updateParams({ q: search.trim() || undefined });
-              }}
-              role="search"
-            >
-              <label htmlFor="catalog-search" className="sr-only">
-                Search produce
-              </label>
-              <div className="flex min-w-0 flex-1 items-center gap-2 px-2">
-                <Search className="h-4 w-4 shrink-0 text-emerald-700 sm:h-5 sm:w-5" aria-hidden />
-                <input
-                  id="catalog-search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search tomatoes, mangoes, rice…"
-                  className="min-w-0 flex-1 bg-transparent py-1.5 text-xs font-medium text-stone-900 placeholder:text-stone-400 focus:outline-none sm:py-2 sm:text-sm"
-                />
-              </div>
-              <Button type="submit" size="lg" className="shrink-0">
-                Search
-              </Button>
-            </form>
+            {!isCompactBrowse && searchForm}
 
             <div className="mt-7 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-emerald-50/90">
               {user ? (
@@ -335,58 +359,85 @@ export function CatalogPage() {
         </Container>
       </section>
 
-      <Container className="relative z-10 -mt-6">
-        <div className="surface-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-          {trustItems.map((item) => (
-            <div key={item.title} className="trust-card flex items-start gap-3">
-              <span className="trust-icon shrink-0">
-                <item.icon className="h-4 w-4" aria-hidden />
-              </span>
-              <div>
-                <p className="text-sm font-extrabold text-stone-900">{item.title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-stone-500">{item.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Container>
-
-      <Container className="py-7 sm:py-9">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="section-eyebrow">Shop the harvest</p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-stone-950 sm:text-2xl sm:font-black">Browse by category</h2>
+      {isCompactBrowse && (
+        <Container className="py-3 sm:py-4">
+          {searchForm}
+          <div className="mt-3 sm:mt-4">
+            <CategoryPills
+              options={categoriesQuery.data ?? []}
+              value={category}
+              onChange={selectCategory}
+            />
           </div>
-          <p className="max-w-md text-sm text-stone-500">
-            Hand-picked listings from farms across India, updated through the day.
-          </p>
-        </div>
+        </Container>
+      )}
 
-        <div className="mt-4">
-          <CategoryPills
-            options={categoriesQuery.data ?? []}
-            value={category}
-            onChange={selectCategory}
-          />
-        </div>
+      {!isCompactBrowse && (
+        <Container className="relative z-10 -mt-6">
+          <div className="surface-card hidden gap-3 p-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+            {trustItems.map((item) => (
+              <div key={item.title} className="trust-card flex items-start gap-3">
+                <span className="trust-icon shrink-0">
+                  <item.icon className="h-4 w-4" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-sm font-extrabold text-stone-900">{item.title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-stone-500">{item.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Container>
+      )}
 
-        <div className="mt-5">
-          <ProductFilters
-            locations={locationsQuery.data ?? []}
-            value={filters}
-            onApply={(next) =>
-              updateParams({
-                location: next.location || undefined,
-                minPrice: next.minPrice || undefined,
-                maxPrice: next.maxPrice || undefined,
-                sort: next.sort === "newest" ? undefined : next.sort || undefined,
-              })
-            }
-            onReset={resetAll}
-          />
-        </div>
+      <Container className={isCompactBrowse ? "pt-0 pb-7 sm:pb-9" : "py-7 sm:py-9"}>
+        {!isCompactBrowse && (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="section-eyebrow">Shop the harvest</p>
+                <h2 className="mt-1 text-xl font-semibold tracking-tight text-stone-950 sm:text-2xl sm:font-black">
+                  Browse by category
+                </h2>
+              </div>
+              <p className="max-w-md text-sm text-stone-500">
+                Hand-picked listings from farms across India, updated through the day.
+              </p>
+            </div>
 
-        <div ref={resultsRef} className="mt-8 scroll-mt-28 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-4">
+              <CategoryPills
+                options={categoriesQuery.data ?? []}
+                value={category}
+                onChange={selectCategory}
+              />
+            </div>
+
+            <div className="mt-5 hidden sm:block">
+              <ProductFilters
+                locations={locationsQuery.data ?? []}
+                value={filters}
+                onApply={(next) => {
+                  updateParams({
+                    location: next.location || undefined,
+                    minPrice: next.minPrice || undefined,
+                    maxPrice: next.maxPrice || undefined,
+                    sort: next.sort === "newest" ? undefined : next.sort || undefined,
+                  });
+                  scrollToTop();
+                }}
+                onReset={resetAll}
+              />
+            </div>
+          </>
+        )}
+
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3",
+            isCompactBrowse ? "mb-3" : "mt-8",
+          )}
+        >
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl font-black tracking-tight text-stone-950">
               {activeCategoryLabel || "Fresh picks"}
@@ -398,6 +449,7 @@ export function CatalogPage() {
                 onClick={() => {
                   if (chip.key === "q") setSearch("");
                   updateParams(chip.clear);
+                  scrollToTop();
                 }}
                 className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
               >
@@ -418,7 +470,7 @@ export function CatalogPage() {
           </p>
         )}
 
-        <div className="mt-5">
+        <div className={cn("mt-5", isCompactBrowse && "mt-0")}>
           <ProductGrid
             products={productsQuery.data?.content ?? []}
             loading={productsQuery.isLoading}
@@ -433,7 +485,7 @@ export function CatalogPage() {
           totalElements={productsQuery.data?.totalElements}
           onChange={(next) => {
             updateParams({ page: next ? String(next) : undefined }, false);
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            scrollToTop();
           }}
         />
       </Container>
