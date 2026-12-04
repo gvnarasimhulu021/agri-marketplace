@@ -2,6 +2,7 @@ import type { UserSummary } from "../types/user";
 
 const TOKEN_KEY = "agrimarket.token";
 const USER_KEY = "agrimarket.user";
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/+$/, "");
 
 export const AUTH_EVENT = "agrimarket:auth-changed";
 
@@ -78,7 +79,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_BASE_URL}/api${path}`, {
       method: options.method ?? "GET",
       headers,
       body,

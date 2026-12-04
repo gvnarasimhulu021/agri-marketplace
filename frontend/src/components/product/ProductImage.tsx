@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sprout } from "lucide-react";
 import { cn } from "../../lib/format";
+import { API_BASE_URL } from "../../api/client";
 
 export function ProductImage({
   src,
@@ -37,7 +38,7 @@ export function ProductImage({
 
   return (
     <img
-      src={src}
+      src={src.startsWith("/") ? `${API_BASE_URL}${src}` : src}
       alt={alt}
       className={cn("h-full w-full object-cover", className)}
       loading="lazy"
