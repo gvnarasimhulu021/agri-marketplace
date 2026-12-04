@@ -9,7 +9,6 @@ import {
   Menu,
   Package,
   Plus,
-  Search,
   ShoppingBasket,
   Sparkles,
   Users,
@@ -79,21 +78,19 @@ export function Navbar() {
   const isBuyer = user?.role === "BUYER";
   const mobileItems: NavItem[] =
     user?.role === "ADMIN"
-      ? [{ to: "/", label: "Browse", icon: Search, end: true }, ...items]
+      ? items
       : user?.role === "FARMER"
         ? [
-            { to: "/", label: "Browse", icon: Search, end: true },
             { to: "/farmer/products", label: "My Produce", icon: Package, end: true },
             { to: "/farmer/products/new", label: "Add Produce", icon: Plus, end: true },
             { to: "/farmer/orders", label: "Orders", icon: ClipboardList, end: true },
           ]
         : user?.role === "BUYER"
           ? [
-              { to: "/", label: "Browse", icon: Search, end: true },
               { to: "/orders", label: "My Orders", icon: ClipboardList },
               { to: "/cart", label: "Cart", icon: ShoppingBasket, end: true },
             ]
-          : [{ to: "/", label: "Browse", icon: Search, end: true }];
+          : [];
 
   const handleLogout = () => {
     logout();
@@ -225,14 +222,6 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
-            <Link
-              to="/"
-              className="rounded-xl border border-stone-200 p-2 text-stone-700 transition hover:border-emerald-300 hover:text-emerald-700"
-              aria-label="Browse all products"
-              title="Browse all products"
-            >
-              <House className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
-            </Link>
             {isBuyer && (
               <Link to="/cart" className="relative rounded-xl border border-stone-200 p-2 text-stone-600 sm:p-2.5" aria-label="Cart">
                 <ShoppingBasket className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
@@ -243,6 +232,22 @@ export function Navbar() {
                 )}
               </Link>
             )}
+            {!user && (
+              <Link
+                to="/login"
+                className="rounded-xl px-2 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-100"
+              >
+                Log in
+              </Link>
+            )}
+            <Link
+              to="/"
+              className="rounded-xl border border-stone-200 p-2 text-stone-700 transition hover:border-emerald-300 hover:text-emerald-700"
+              aria-label="Home"
+              title="Home"
+            >
+              <House className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
+            </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
@@ -260,30 +265,32 @@ export function Navbar() {
         <div className="border-t border-stone-200 bg-white md:hidden">
           <div className="max-h-[calc(100dvh_-_4rem)] overflow-y-auto overscroll-contain">
             <Container className="py-3">
-              <nav className="flex w-full flex-col gap-1" aria-label="Mobile">
-                {mobileItems.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end ?? (item.to === "/admin" || item.to === "/farmer")}
-                    className={({ isActive }) =>
-                      cn(
-                        "nav-pill flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-600 transition",
-                        isActive && "active",
-                      )
-                    }
-                  >
-                    <item.icon className="h-4 w-4 shrink-0" aria-hidden />
-                    <span>{item.label}</span>
-                    {item.to === "/cart" && Boolean(cart?.itemCount) && (
-                      <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
-                        {cart?.itemCount}
-                      </span>
-                    )}
-                  </NavLink>
-                ))}
-              </nav>
-              <div className="mt-3 border-t border-stone-100 pt-3">
+              {mobileItems.length > 0 && (
+                <nav className="flex w-full flex-col gap-1" aria-label="Mobile">
+                  {mobileItems.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end ?? (item.to === "/admin" || item.to === "/farmer")}
+                      className={({ isActive }) =>
+                        cn(
+                          "nav-pill flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-600 transition",
+                          isActive && "active",
+                        )
+                      }
+                    >
+                      <item.icon className="h-4 w-4 shrink-0" aria-hidden />
+                      <span>{item.label}</span>
+                      {item.to === "/cart" && Boolean(cart?.itemCount) && (
+                        <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                          {cart?.itemCount}
+                        </span>
+                      )}
+                    </NavLink>
+                  ))}
+                </nav>
+              )}
+              <div className={cn(mobileItems.length > 0 && "mt-3 border-t border-stone-100 pt-3")}>
                 {user ? (
                   <>
                     <div className="mb-3 flex min-w-0 items-center justify-between gap-2">
