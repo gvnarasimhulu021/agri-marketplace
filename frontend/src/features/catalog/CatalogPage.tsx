@@ -111,8 +111,9 @@ export function CatalogPage() {
     preserveSearchFocusRef.current = false;
   }, [isCompactBrowse]);
 
+  const farmerId = user?.role === "FARMER" ? user.id : undefined;
   const productsQuery = useQuery({
-    queryKey: ["products", { q, category, location, minPrice, maxPrice, sort, page }],
+    queryKey: ["products", { q, category, location, minPrice, maxPrice, farmerId, sort, page }],
     queryFn: () =>
       productsApi.search({
         q: q || undefined,
@@ -120,6 +121,7 @@ export function CatalogPage() {
         location: location || undefined,
         minPrice: minPrice ? Number(minPrice) : undefined,
         maxPrice: maxPrice ? Number(maxPrice) : undefined,
+        farmerId,
         sort: sort as "newest" | "price_asc" | "price_desc" | "title",
         page,
         size: PAGE_SIZE,
