@@ -65,9 +65,15 @@ export function AdminUsersPage() {
     onSuccess: (updated, variables) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] });
-      toast.success(
-        `${updated.name} is now ${variables.status === "ACTIVE" ? "active" : "blocked"}.`,
-      );
+      const result =
+        variables.user.role === "FARMER" &&
+        variables.user.status === "PENDING" &&
+        variables.status === "BLOCKED"
+          ? "rejected"
+          : variables.status === "ACTIVE"
+            ? "active"
+            : "blocked";
+      toast.success(`${updated.name} is now ${result}.`);
       setAction(null);
       setReason("");
     },
@@ -76,6 +82,13 @@ export function AdminUsersPage() {
 
   const users = usersQuery.data?.content ?? [];
   const busy = updateStatus.isPending;
+  const requestStatusChange = (
+    user: AdminUser,
+    status: Extract<AccountStatus, "ACTIVE" | "BLOCKED">,
+  ) => {
+    setAction({ user, status });
+    setReason("");
+  };
 
   return (
     <div>
@@ -159,10 +172,11 @@ export function AdminUsersPage() {
         <div className="mt-6 space-y-3">
           {users.map((user) => {
             const self = currentUser?.id === user.id;
+            const pendingFarmer = user.role === "FARMER" && user.status === "PENDING";
             const nextStatus: Extract<AccountStatus, "ACTIVE" | "BLOCKED"> =
               user.status === "BLOCKED" ? "ACTIVE" : "BLOCKED";
             const label =
-              user.status === "PENDING" ? "Approve" : user.status === "BLOCKED" ? "Unblock" : "Block";
+              user.status === "BLOCKED" ? "Unblock" : "Block";
             return (
               <article
                 key={user.id}
@@ -194,14 +208,31 @@ export function AdminUsersPage() {
                       {user.status === "PENDING" ? "Needs approval" : "Farmer account"}
                     </span>
                   )}
-                  {!self && (
+                  {!self && pendingFarmer && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        onClick={() => requestStatusChange(user, "ACTIVE")}
+                        leftIcon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden />}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        onClick={() => requestStatusChange(user, "BLOCKED")}
+                        leftIcon={<UserRound className="h-3.5 w-3.5" aria-hidden />}
+                      >
+                        Reject
+                      </Button>
+                    </>
+                  )}
+                  {!self && !pendingFarmer && (
                     <Button
                       size="sm"
                       variant={nextStatus === "BLOCKED" ? "danger" : "primary"}
-                      onClick={() => {
-                        setAction({ user, status: nextStatus });
-                        setReason("");
-                      }}
+                      onClick={() => requestStatusChange(user, nextStatus)}
                       leftIcon={<UserRound className="h-3.5 w-3.5" aria-hidden />}
                     >
                       {label}
@@ -233,12 +264,16 @@ export function AdminUsersPage() {
               ? action.user.status === "PENDING"
                 ? `Approve ${action.user.name}?`
                 : `Unblock ${action.user.name}?`
-              : `Block ${action.user.name}?`
+              : action.user.role === "FARMER" && action.user.status === "PENDING"
+                ? `Reject ${action.user.name}?`
+                : `Block ${action.user.name}?`
             : "Update account"
         }
         description={
           action?.status === "BLOCKED"
-            ? "They will be signed out on their next request and cannot log in until unblocked."
+            ? action.user.role === "FARMER" && action.user.status === "PENDING"
+              ? "This farmer will be rejected and will not be able to access the marketplace."
+              : "They will be signed out on their next request and cannot log in until unblocked."
             : "They will regain access immediately."
         }
         footer={
@@ -258,7 +293,11 @@ export function AdminUsersPage() {
                 })
               }
             >
-              {action?.status === "BLOCKED" ? "Block account" : "Confirm"}
+              {action?.status === "BLOCKED"
+                ? action.user.role === "FARMER" && action.user.status === "PENDING"
+                  ? "Reject farmer"
+                  : "Block account"
+                : "Confirm"}
             </Button>
           </>
         }

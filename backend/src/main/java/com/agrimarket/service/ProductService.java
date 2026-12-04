@@ -7,6 +7,7 @@ import com.agrimarket.dto.product.ProductRequest;
 import com.agrimarket.dto.product.ProductResponse;
 import com.agrimarket.entity.Product;
 import com.agrimarket.entity.User;
+import com.agrimarket.enums.AccountStatus;
 import com.agrimarket.enums.ProductCategory;
 import com.agrimarket.enums.ProductStatus;
 import com.agrimarket.enums.Role;
@@ -17,14 +18,20 @@ import com.agrimarket.repository.CartItemRepository;
 import com.agrimarket.repository.OrderItemRepository;
 import com.agrimarket.repository.ProductRepository;
 import com.agrimarket.repository.UserRepository;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -62,13 +69,8 @@ public class ProductService {
                                                           int page,
                                                           int size) {
         validatePriceRange(minPrice, maxPrice);
-        Page<Product> result = productRepository.searchPublic(
-                trimToNull(q),
-                category,
-                trimToNull(location),
-                minPrice,
-                maxPrice,
-                farmerId,
+        Page<Product> result = productRepository.findAll(
+                publicProductSpec(q, category, location, minPrice, maxPrice, farmerId),
                 PageRequest.of(page, size, resolveSort(sort)));
         return PageResponse.from(result, ProductMapper::toCard);
     }
@@ -112,11 +114,8 @@ public class ProductService {
                                                         ProductStatus status,
                                                         int page,
                                                         int size) {
-        Page<Product> result = productRepository.searchForFarmer(
-                farmerId,
-                status,
-                category,
-                trimToNull(q),
+        Page<Product> result = productRepository.findAll(
+                farmerProductSpec(farmerId, q, category, status),
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
         return PageResponse.from(result, ProductMapper::toResponse);
     }
@@ -185,11 +184,8 @@ public class ProductService {
                                                      ProductStatus status,
                                                      int page,
                                                      int size) {
-        Page<Product> result = productRepository.searchForAdmin(
-                status,
-                category,
-                farmerId,
-                trimToNull(q),
+        Page<Product> result = productRepository.findAll(
+                adminProductSpec(q, category, farmerId, status),
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
         return PageResponse.from(result, ProductMapper::toResponse);
     }
@@ -212,6 +208,109 @@ public class ProductService {
     }
 
     // ----------------------------------------------------------------- helpers
+
+    private static Specification<Product> publicProductSpec(String q,
+                                                            ProductCategory category,
+                                                            String location,
+                                                            BigDecimal minPrice,
+                                                            BigDecimal maxPrice,
+                                                            Long farmerId) {
+        String search = trimToNull(q);
+        String locationSearch = trimToNull(location);
+        return (root, query, cb) -> {
+            Join<Product, User> farmer = root.join("farmer");
+            List<Predicate> filters = new ArrayList<>();
+            filters.add(cb.isFalse(root.get("deleted")));
+            filters.add(cb.equal(root.get("status"), ProductStatus.ACTIVE));
+            filters.add(cb.equal(farmer.get("status"), AccountStatus.ACTIVE));
+
+            if (category != null) {
+                filters.add(cb.equal(root.get("category"), category));
+            }
+            if (locationSearch != null) {
+                filters.add(containsIgnoreCase(cb, root.get("harvestLocation"), locationSearch));
+            }
+            if (farmerId != null) {
+                filters.add(cb.equal(farmer.get("id"), farmerId));
+            }
+            if (minPrice != null) {
+                filters.add(cb.greaterThanOrEqualTo(root.<BigDecimal>get("pricePerUnit"), minPrice));
+            }
+            if (maxPrice != null) {
+                filters.add(cb.lessThanOrEqualTo(root.<BigDecimal>get("pricePerUnit"), maxPrice));
+            }
+            if (search != null) {
+                filters.add(cb.or(
+                        containsIgnoreCase(cb, root.get("title"), search),
+                        containsIgnoreCase(cb, root.get("description"), search),
+                        containsIgnoreCase(cb, root.get("harvestLocation"), search)));
+            }
+            return cb.and(filters.toArray(Predicate[]::new));
+        };
+    }
+
+    private static Specification<Product> farmerProductSpec(Long farmerId,
+                                                            String q,
+                                                            ProductCategory category,
+                                                            ProductStatus status) {
+        String search = trimToNull(q);
+        return (root, query, cb) -> {
+            List<Predicate> filters = new ArrayList<>();
+            filters.add(cb.equal(root.get("farmer").get("id"), farmerId));
+            filters.add(cb.isFalse(root.get("deleted")));
+
+            if (status != null) {
+                filters.add(cb.equal(root.get("status"), status));
+            }
+            if (category != null) {
+                filters.add(cb.equal(root.get("category"), category));
+            }
+            if (search != null) {
+                filters.add(cb.or(
+                        containsIgnoreCase(cb, root.get("title"), search),
+                        containsIgnoreCase(cb, root.get("description"), search)));
+            }
+            return cb.and(filters.toArray(Predicate[]::new));
+        };
+    }
+
+    private static Specification<Product> adminProductSpec(String q,
+                                                           ProductCategory category,
+                                                           Long farmerId,
+                                                           ProductStatus status) {
+        String search = trimToNull(q);
+        return (root, query, cb) -> {
+            Join<Product, User> farmer = root.join("farmer");
+            List<Predicate> filters = new ArrayList<>();
+            filters.add(cb.isFalse(root.get("deleted")));
+
+            if (status != null) {
+                filters.add(cb.equal(root.get("status"), status));
+            }
+            if (category != null) {
+                filters.add(cb.equal(root.get("category"), category));
+            }
+            if (farmerId != null) {
+                filters.add(cb.equal(farmer.get("id"), farmerId));
+            }
+            if (search != null) {
+                filters.add(cb.or(
+                        containsIgnoreCase(cb, root.get("title"), search),
+                        containsIgnoreCase(cb, farmer.get("name"), search)));
+            }
+            return cb.and(filters.toArray(Predicate[]::new));
+        };
+    }
+
+    private static Predicate containsIgnoreCase(CriteriaBuilder cb,
+                                                Expression<String> value,
+                                                String search) {
+        return cb.like(cb.lower(value), likePattern(search));
+    }
+
+    private static String likePattern(String value) {
+        return "%" + value.toLowerCase(Locale.ROOT) + "%";
+    }
 
     private Product requireOwnedProduct(Long farmerId, Long productId) {
         return productRepository.findByIdAndFarmerIdAndDeletedFalse(productId, farmerId)

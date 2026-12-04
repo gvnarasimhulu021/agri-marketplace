@@ -135,6 +135,36 @@ class MarketplaceFlowTest {
     }
 
     @Test
+    void publicAndAdminProductSearchesReturnEmptyPagesForUnmatchedFilters() throws Exception {
+        Auth admin = createAdmin();
+        String missingProduct = "NO-SUCH-PRODUCT-" + uniqueMarker();
+
+        mockMvc.perform(get("/api/products").param("category", "VEGETABLES"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+
+        mockMvc.perform(get("/api/products")
+                        .param("category", "VEGETABLES")
+                        .param("q", missingProduct))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)))
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.totalPages").value(0));
+
+        mockMvc.perform(get("/api/admin/products").header(AUTH, bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray());
+
+        mockMvc.perform(get("/api/admin/products")
+                        .header(AUTH, bearer(admin))
+                        .param("q", missingProduct))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)))
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.totalPages").value(0));
+    }
+
+    @Test
     void checkoutSplitsByFarmerDecrementsStockAndWalksStatus() throws Exception {
         Auth farmerA = register("FARMER");
         Auth farmerB = register("FARMER");
@@ -348,7 +378,7 @@ class MarketplaceFlowTest {
         pendingFarmer.setPasswordHash(passwordEncoder.encode("Farmer@123"));
         pendingFarmer.setRole(Role.FARMER);
         pendingFarmer.setStatus(AccountStatus.PENDING);
-        userRepository.save(pendingFarmer);
+        User savedPendingFarmer = userRepository.save(pendingFarmer);
 
         mockMvc.perform(get("/api/admin/users").header(AUTH, bearer(admin)))
                 .andExpect(status().isOk())
@@ -364,6 +394,13 @@ class MarketplaceFlowTest {
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].email").value(email))
                 .andExpect(jsonPath("$.content[0].status").value("PENDING"));
+
+        mockMvc.perform(patch("/api/admin/users/" + savedPendingFarmer.getId() + "/status")
+                        .header(AUTH, bearer(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"ACTIVE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
     @Test
