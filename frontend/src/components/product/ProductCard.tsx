@@ -77,16 +77,16 @@ export function ProductCard({ product }: { product: ProductCardType }) {
             >
               Add
             </Button>
-          ) : (
+          ) : !user ? (
             <Button
               size="sm"
               variant="outline"
-              onClick={() => navigate(user ? `/products/${product.id}` : `/login?next=/products/${product.id}`)}
+              onClick={() => navigate(`/login?next=/products/${product.id}`)}
               className="h-7 px-2.5 py-1 text-[11px] sm:h-8 sm:px-3 sm:py-1.5 sm:text-xs"
             >
               View
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
     </article>

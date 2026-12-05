@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -33,10 +33,14 @@ export function ProductDetailPage() {
   const { id } = useParams();
   const productId = Number(id);
   const { user } = useAuth();
+  const role = user?.role as "BUYER" | "FARMER" | "ADMIN" | undefined;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const toast = useToast();
   const [quantity, setQuantity] = useState(1);
+
+  if (role === "FARMER") return <Navigate to="/farmer" replace />;
+  if (role === "ADMIN") return <Navigate to="/admin" replace />;
 
   const productQuery = useQuery({
     queryKey: ["product", productId],
@@ -175,10 +179,6 @@ export function ProductDetailPage() {
                 <ShoppingBasket className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
                 Sign in to add to cart
               </Link>
-            ) : user.role !== "BUYER" ? (
-              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
-                Only buyer accounts can place orders. You are signed in as a {user.role.toLowerCase()}.
-              </p>
             ) : (
               <div className="flex flex-col gap-3 sm:flex-row">
                 <div className="field-control flex h-12 items-center justify-between px-2 sm:w-36">

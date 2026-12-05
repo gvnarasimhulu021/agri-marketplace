@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   BadgeIndianRupee,
@@ -45,6 +45,10 @@ const trustItems = [
 
 export function CatalogPage() {
   const { user } = useAuth();
+  const role = user?.role as "BUYER" | "FARMER" | "ADMIN" | undefined;
+
+  if (role === "FARMER") return <Navigate to="/farmer" replace />;
+  if (role === "ADMIN") return <Navigate to="/admin" replace />;
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get("q") ?? "";
   const category = (searchParams.get("category") ?? "") as ProductCategory | "";
@@ -229,9 +233,9 @@ export function CatalogPage() {
                   <span className="hero-accent">what&apos;s fresh today?</span>
                 </h1>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-emerald-50/85 sm:mt-4 sm:text-base">
-                  {user.role === "BUYER"
+                  {role === "BUYER"
                     ? "Pick today's harvest from verified local farms. Pay cash when it arrives."
-                    : user.role === "FARMER"
+                    : role === "FARMER"
                       ? "Browse the market, or jump back to your farm dashboard."
                       : "Browse the marketplace, or jump back to the admin dashboard."}
                 </p>
@@ -255,7 +259,7 @@ export function CatalogPage() {
             <div className="mt-4 hidden flex-wrap items-center gap-2.5 text-xs font-semibold text-emerald-50/90 sm:mt-7 sm:flex">
               {user ? (
                 <>
-                  {user.role === "BUYER" ? (
+                  {role === "BUYER" ? (
                     <>
                       <Link to="/orders" className="hero-metric transition hover:bg-white/15">
                         <ClipboardList className="h-4 w-4 text-emerald-300" aria-hidden />
@@ -268,7 +272,7 @@ export function CatalogPage() {
                     </>
                   ) : (
                     <Link
-                      to={user.role === "ADMIN" ? "/admin" : "/farmer"}
+                      to={role === "ADMIN" ? "/admin" : "/farmer"}
                       className="hero-metric transition hover:bg-white/15"
                     >
                       <LayoutDashboard className="h-4 w-4 text-emerald-300" aria-hidden />

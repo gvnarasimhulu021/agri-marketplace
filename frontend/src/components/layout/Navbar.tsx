@@ -128,9 +128,11 @@ export function Navbar() {
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-            <NavLink to="/" end className={navLinkClass}>
-              Browse
-            </NavLink>
+            {(!user || isBuyer) && (
+              <NavLink to="/" end className={navLinkClass}>
+                Browse
+              </NavLink>
+            )}
             {items.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.to === "/farmer" || item.to === "/admin"} className={navLinkClass}>
                 {item.label}
@@ -240,14 +242,16 @@ export function Navbar() {
                 Log in
               </Link>
             )}
-            <Link
-              to="/"
-              className="rounded-xl border border-stone-200 p-2 text-stone-700 transition hover:border-emerald-300 hover:text-emerald-700"
-              aria-label="Home"
-              title="Home"
-            >
-              <House className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
-            </Link>
+            {(!user || isBuyer) && (
+              <Link
+                to="/"
+                className="rounded-xl border border-stone-200 p-2 text-stone-700 transition hover:border-emerald-300 hover:text-emerald-700"
+                aria-label="Home"
+                title="Home"
+              >
+                <House className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
