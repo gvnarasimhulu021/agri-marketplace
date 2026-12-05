@@ -23,10 +23,11 @@ public class PaymentService {
     private final OrderService orderService;
     private final String keyId;
     private final String keySecret;
+    private volatile RazorpayClient razorpayClient;
 
     public PaymentService(OrderService orderService,
-                          @Value("${razorpay.key-id}") String keyId,
-                          @Value("${razorpay.key-secret}") String keySecret) {
+                          @Value("${razorpay.key-id:${RAZORPAY_KEY_ID:rzp_test_U8EdIaQ8oTj8Ec}}") String keyId,
+                          @Value("${razorpay.key-secret:${RAZORPAY_KEY_SECRET:}}") String keySecret) {
         this.orderService = orderService;
         this.keyId = keyId;
         this.keySecret = keySecret;
@@ -34,7 +35,6 @@ public class PaymentService {
 
     @Transactional
     public RazorpayCreateOrderResponse createOrder(Long buyerId, CheckoutRequest request) {
-        ensureCredentials();
         CheckoutResponse checkout = orderService.createOnlineCheckout(buyerId, request);
         BigDecimal total = checkout.orders().stream()
                 .map(order -> order.totalAmount())
@@ -42,7 +42,7 @@ public class PaymentService {
         long amountPaise;
         try {
             amountPaise = total.movePointRight(2).longValueExact();
-            RazorpayClient client = new RazorpayClient(keyId, keySecret);
+            RazorpayClient client = getRazorpayClient();
             JSONObject payload = new JSONObject()
                     .put("amount", amountPaise)
                     .put("currency", "INR")
@@ -85,5 +85,25 @@ public class PaymentService {
         if (keyId == null || keyId.isBlank() || keySecret == null || keySecret.isBlank()) {
             throw new IllegalStateException("Razorpay credentials are not configured.");
         }
+    }
+
+    private RazorpayClient getRazorpayClient() {
+        RazorpayClient client = razorpayClient;
+        if (client != null) {
+            return client;
+        }
+        synchronized (this) {
+            client = razorpayClient;
+            if (client == null) {
+                ensureCredentials();
+                try {
+                    client = new RazorpayClient(keyId, keySecret);
+                    razorpayClient = client;
+                } catch (RazorpayException ex) {
+                    throw new IllegalStateException("Razorpay client could not be initialized.", ex);
+                }
+            }
+        }
+        return client;
     }
 }
