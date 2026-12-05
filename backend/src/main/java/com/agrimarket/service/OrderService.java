@@ -212,6 +212,7 @@ public class OrderService {
             order.setStatus(OrderStatus.PENDING);
             order.setPaymentMethod(paymentMethod);
             order.setPaymentStatus(PaymentStatus.PENDING);
+            order.setPayoutStatus(PayoutStatus.NOT_APPLICABLE);
             order.setDeliveryAddress(request.deliveryAddress().trim());
             order.setDeliveryPhone(request.deliveryPhone().trim());
             order.setDeliveryNotes(trimToNull(request.deliveryNotes()));

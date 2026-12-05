@@ -106,6 +106,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     const problem = (payload ?? {}) as {
       detail?: string;
       title?: string;
+      message?: string;
       code?: string;
       errors?: Record<string, string>;
     };
@@ -119,7 +120,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     }
     throw new ApiError(
       response.status,
-      problem.detail || problem.title || `Request failed (${response.status})`,
+      problem.detail || problem.message || problem.title || `Request failed (${response.status})`,
       code,
       problem.errors,
     );

@@ -1,9 +1,15 @@
 package com.agrimarket;
 
+import com.agrimarket.dto.order.CheckoutRequest;
+import com.agrimarket.dto.order.CheckoutResponse;
 import com.agrimarket.entity.User;
 import com.agrimarket.enums.AccountStatus;
+import com.agrimarket.enums.OrderStatus;
+import com.agrimarket.enums.PaymentStatus;
+import com.agrimarket.enums.PayoutStatus;
 import com.agrimarket.enums.Role;
 import com.agrimarket.repository.UserRepository;
+import com.agrimarket.service.OrderService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -47,6 +53,9 @@ class MarketplaceFlowTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private OrderService orderService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -247,6 +256,39 @@ class MarketplaceFlowTest {
         mockMvc.perform(get("/api/orders/" + orderBId).header(AUTH, bearer(buyer)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING"));
+    }
+
+    @Test
+    void onlineCheckoutSplitsOrdersWithSharedGroupAndPaymentDefaults() throws Exception {
+        Auth farmerA = register("FARMER");
+        Auth farmerB = register("FARMER");
+        Auth buyer = register("BUYER");
+        long productA = createProduct(farmerA, "Online A " + uniqueMarker(), "GRAINS", "36.00", "KG", 10, "Pune");
+        long productB = createProduct(farmerB, "Online B " + uniqueMarker(), "PULSES", "36.00", "KG", 10, "Nashik");
+        addToCart(buyer, productA, 1).andExpect(status().isOk());
+        addToCart(buyer, productB, 1).andExpect(status().isOk());
+
+        CheckoutResponse checkout = orderService.createOnlineCheckout(
+                buyer.userId, new CheckoutRequest("12, MG Road, Pune 411001", "9876543210", null));
+
+        org.junit.jupiter.api.Assertions.assertEquals(2, checkout.orders().size());
+        org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("170.00"),
+                checkout.orders().stream()
+                        .map(order -> order.totalAmount())
+                        .reduce(BigDecimal.ZERO, BigDecimal::add));
+        for (var order : checkout.orders()) {
+            org.junit.jupiter.api.Assertions.assertEquals(checkout.checkoutGroupId(), order.checkoutGroupId());
+            org.junit.jupiter.api.Assertions.assertFalse(order.orderNumber().isBlank());
+            org.junit.jupiter.api.Assertions.assertEquals(OrderStatus.PENDING, order.status());
+            org.junit.jupiter.api.Assertions.assertEquals("RAZORPAY", order.paymentMethod());
+            org.junit.jupiter.api.Assertions.assertEquals(PaymentStatus.PENDING, order.paymentStatus());
+            org.junit.jupiter.api.Assertions.assertEquals(PayoutStatus.NOT_APPLICABLE, order.payoutStatus());
+            org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("36.00"), order.subtotal());
+            org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("49.00"), order.deliveryFee());
+            org.junit.jupiter.api.Assertions.assertNotNull(order.placedAt());
+            org.junit.jupiter.api.Assertions.assertFalse(order.deliveryAddress().isBlank());
+            org.junit.jupiter.api.Assertions.assertFalse(order.deliveryPhone().isBlank());
+        }
     }
 
     @Test
