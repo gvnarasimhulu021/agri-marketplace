@@ -66,7 +66,7 @@ public class PayoutDetailsService {
         farmer.setPayoutBankName(bankName);
         farmer.setPayoutAccountNumber(accountNumber);
         farmer.setPayoutIfscCode(ifscCode);
-        return toResponse(farmerRepository.save(farmer));
+        return toResponse(userRepository.save(farmer));
     }
 
     private User findFarmer(Long farmerId) {
