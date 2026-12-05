@@ -107,7 +107,7 @@ export function ProductDetailPage() {
             {[
               { icon: Truck, title: "Cash on delivery", text: "Pay when it arrives" },
               { icon: ShieldCheck, title: "Farm verified", text: "Listed by a real farm" },
-              { icon: BadgeIndianRupee, title: "Free above ₹500", text: "₹49 below that" },
+              { icon: BadgeIndianRupee, title: "Free delivery", text: "No delivery charge" },
             ].map((item) => (
               <div key={item.title} className="surface-card p-2 sm:p-3 text-center">
                 <span className="trust-icon mx-auto h-7 w-7 sm:h-8 sm:w-8">
@@ -217,7 +217,7 @@ export function ProductDetailPage() {
               </div>
             )}
             <p className="mt-3 text-center text-xs text-stone-400">
-              Pay cash on delivery · Delivery fee applied per farmer at checkout
+              Pay cash on delivery · Free delivery on every order
             </p>
           </div>
         </div>

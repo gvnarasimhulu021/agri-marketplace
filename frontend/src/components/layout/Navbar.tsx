@@ -116,7 +116,7 @@ export function Navbar() {
           </span>
           <span className="flex items-center gap-5 text-emerald-100/90">
             <span>Cash on delivery</span>
-            <span>Free delivery over ₹500</span>
+            <span>Free delivery</span>
           </span>
         </Container>
       </div>

@@ -199,8 +199,8 @@ class MarketplaceFlowTest {
         org.junit.jupiter.api.Assertions.assertEquals(0, new BigDecimal("600.00").compareTo(orderA.path("subtotal").decimalValue()));
         org.junit.jupiter.api.Assertions.assertEquals(0, new BigDecimal("0.00").compareTo(orderA.path("deliveryFee").decimalValue()));
         org.junit.jupiter.api.Assertions.assertEquals(0, new BigDecimal("600.00").compareTo(orderA.path("totalAmount").decimalValue()));
-        org.junit.jupiter.api.Assertions.assertEquals(0, new BigDecimal("49.00").compareTo(orderB.path("deliveryFee").decimalValue()));
-        org.junit.jupiter.api.Assertions.assertEquals(0, new BigDecimal("449.00").compareTo(orderB.path("totalAmount").decimalValue()));
+        org.junit.jupiter.api.Assertions.assertEquals(0, new BigDecimal("0.00").compareTo(orderB.path("deliveryFee").decimalValue()));
+        org.junit.jupiter.api.Assertions.assertEquals(0, new BigDecimal("400.00").compareTo(orderB.path("totalAmount").decimalValue()));
 
         long orderAId = orderA.path("id").asLong();
         long orderBId = orderB.path("id").asLong();
@@ -272,7 +272,7 @@ class MarketplaceFlowTest {
                 buyer.userId, new CheckoutRequest("12, MG Road, Pune 411001", "9876543210", null));
 
         org.junit.jupiter.api.Assertions.assertEquals(2, checkout.orders().size());
-        org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("170.00"),
+        org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("72.00"),
                 checkout.orders().stream()
                         .map(order -> order.totalAmount())
                         .reduce(BigDecimal.ZERO, BigDecimal::add));
@@ -284,7 +284,7 @@ class MarketplaceFlowTest {
             org.junit.jupiter.api.Assertions.assertEquals(PaymentStatus.PENDING, order.paymentStatus());
             org.junit.jupiter.api.Assertions.assertEquals(PayoutStatus.NOT_APPLICABLE, order.payoutStatus());
             org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("36.00"), order.subtotal());
-            org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("49.00"), order.deliveryFee());
+            org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("0.00"), order.deliveryFee());
             org.junit.jupiter.api.Assertions.assertNotNull(order.placedAt());
             org.junit.jupiter.api.Assertions.assertFalse(order.deliveryAddress().isBlank());
             org.junit.jupiter.api.Assertions.assertFalse(order.deliveryPhone().isBlank());

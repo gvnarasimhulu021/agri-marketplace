@@ -409,7 +409,7 @@ Unique constraint `(buyer_id, product_id)` — adding the same product again inc
 | paymentStatus | PaymentStatus | `PENDING` until delivered, then `PAID` |
 | deliveredAt | Instant | set when the order reaches `DELIVERED` |
 | subtotal | BigDecimal(12,2) | sum of line totals |
-| deliveryFee | BigDecimal(12,2) | config-driven, default ₹49, free ≥ ₹500 |
+| deliveryFee | BigDecimal(12,2) | ₹0.00 during testing |
 | totalAmount | BigDecimal(12,2) | subtotal + deliveryFee |
 | deliveryAddress | String(500) | not null, snapshot at checkout |
 | deliveryPhone | String(15) | not null, snapshot at checkout |
@@ -588,7 +588,7 @@ Checkout contract:
 4. Decrement stock with optimistic locking; on conflict retry up to 2×, then `409 STOCK_CONFLICT` with the offending product.
 5. Append `null → PENDING` history rows.
 6. Clear cart.
-7. Delivery fee applied per order (flat ₹49, free if that order's subtotal ≥ ₹500). Configurable.
+7. No delivery fee is applied; each order total equals its product subtotal.
 
 ### 9.6 Admin (role `ADMIN`)
 
@@ -782,8 +782,6 @@ spring.jpa.open-in-view=false
 spring.jpa.properties.hibernate.jdbc.time_zone=UTC
 app.jwt.expiration-minutes=1440
 app.cors.allowed-origins=http://localhost:5173
-app.marketplace.delivery-fee=49.00
-app.marketplace.free-delivery-threshold=500.00
 app.marketplace.farmer-requires-approval=false
 app.upload.dir=./uploads
 spring.servlet.multipart.max-file-size=2MB
@@ -885,7 +883,7 @@ Each step is independently demoable and leaves the app runnable. No step leaves 
 1. `Product`, `CartItem`, `Order`, `OrderItem`, `OrderStatusHistory` entities + repositories (with aggregate queries for dashboard, distinct categories/locations).
 2. `ProductService` + public `PublicProductController` (search/filter/sort/pagination) and `FarmerProductController` (CRUD, stock patch, optional image upload via `FileStorageService` + static handler).
 3. `CartService` + `CartController` (upsert semantics, stock caps, unique constraint).
-4. `OrderService`: checkout grouping by farmer, price/stock re-validation, optimistic stock decrement with retry, order number generation, history rows, delivery-fee rules, cancel/restock, state machine enforcement, farmer status transitions.
+4. `OrderService`: checkout grouping by farmer, price/stock re-validation, optimistic stock decrement with retry, order number generation, history rows, zero delivery fees, cancel/restock, state machine enforcement, farmer status transitions.
 5. `AdminService` + admin controllers: dashboard aggregates, user list/approve/block, product moderation, order monitoring/override.
 6. Seed products + two demo orders with history.
 7. Integration tests (MockMvc + H2 in-memory): auth happy path, role denial, cross-farmer access returns 404, checkout splits by farmer and decrements stock, illegal transition → 422, cancel restocks, block takes effect on next request.
@@ -894,7 +892,7 @@ Each step is independently demoable and leaves the app runnable. No step leaves 
 **Verification (scripted in `docs/api.http`)**
 - Farmer creates 3 products; public list shows them; filter by category + location returns correct subsets; search by `q` works.
 - Buyer adds 2 products from 2 farmers → cart `itemCount=2`; re-add same product increments qty.
-- Checkout → **2 orders** sharing a `checkoutGroupId`, stock decremented, cart empty, totals correct with delivery fee.
+- Checkout → **2 orders** sharing a `checkoutGroupId`, stock decremented, cart empty, totals equal product subtotals.
 - Farmer A sees only their order; farmer B's ID request → `404`.
 - Status walk `PENDING→CONFIRMED→OUT_FOR_DELIVERY→DELIVERED` succeeds; `PENDING→DELIVERED` → `422`.
 - Buyer cancel on `PENDING` → `CANCELLED` and stock restored.
@@ -981,7 +979,7 @@ Reviews & ratings · managed image storage (S3) · refresh tokens + httpOnly coo
 2. **Cart storage:** server-side (chosen, survives devices) vs localStorage.
 3. **Order granularity:** one order per farmer (chosen) vs one order with mixed farmers.
 4. **Farmer approval:** off by default locally, on in prod (chosen).
-5. **Delivery fee:** flat ₹49, free ≥ ₹500, configurable (chosen).
+5. **Delivery fee:** ₹0.00 during testing.
 6. **JWT lifetime:** 24 h, no refresh token in v1 (chosen).
 7. **Token storage:** localStorage in v1 (chosen, with documented upgrade path).
 8. **Currency/locale:** INR, `en-IN` formatting (chosen).

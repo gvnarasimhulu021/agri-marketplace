@@ -30,7 +30,7 @@ export function Footer() {
               <Wallet className="h-3.5 w-3.5 text-amber-300" aria-hidden /> Cash on delivery
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1">
-              <Truck className="h-3.5 w-3.5 text-amber-300" aria-hidden /> Free over ₹500
+              <Truck className="h-3.5 w-3.5 text-amber-300" aria-hidden /> Free delivery
             </span>
           </div>
         </div>
@@ -102,7 +102,7 @@ export function Footer() {
       <div className="border-t border-white/10 py-4">
         <Container className="flex flex-col gap-1.5 text-xs text-emerald-100/45 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} AgriMarket. All rights reserved.</p>
-          <p>Cash on delivery · ₹49 delivery · Free above ₹500</p>
+          <p>Cash on delivery · Free delivery</p>
         </Container>
       </div>
     </footer>

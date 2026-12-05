@@ -60,8 +60,6 @@ export const PRODUCT_STATUS_LABEL: Record<ProductStatus, string> = {
 };
 
 export const PAGE_SIZE = 12;
-export const DELIVERY_FEE = 49;
-export const FREE_DELIVERY_THRESHOLD = 500;
 
 export function categoryLabel(category: ProductCategory): string {
   return CATEGORY_OPTIONS.find((option) => option.value === category)?.label ?? category;

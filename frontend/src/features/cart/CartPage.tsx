@@ -11,7 +11,7 @@ import { Container } from "../../components/layout/Container";
 import { ProductImage } from "../../components/product/ProductImage";
 import { useToast } from "../../components/ui/Toast";
 import { formatCurrency } from "../../lib/format";
-import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, UNIT_SHORT } from "../../lib/constants";
+import { UNIT_SHORT } from "../../lib/constants";
 import type { Cart as CartType } from "../../types/cart";
 
 export function CartPage() {
@@ -85,17 +85,8 @@ export function CartPage() {
     );
   }
 
-  const groups = new Map<number, { farmerName: string; subtotal: number }>();
-  for (const item of cart.items) {
-    const group = groups.get(item.farmerId) ?? { farmerName: item.farmerName, subtotal: 0 };
-    group.subtotal += item.lineTotal;
-    groups.set(item.farmerId, group);
-  }
-  const deliveryTotal = [...groups.values()].reduce(
-    (sum, group) => sum + (group.subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE),
-    0,
-  );
-  const orderCount = groups.size;
+  const orderCount = new Set(cart.items.map((item) => item.farmerId)).size;
+  const deliveryTotal = 0;
 
   return (
     <Container className="py-6 sm:py-8">
@@ -201,9 +192,9 @@ export function CartPage() {
               <dd className="font-bold text-stone-900">{formatCurrency(cart.subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-stone-500">Delivery (estimated)</dt>
+              <dt className="text-stone-500">Delivery</dt>
               <dd className="font-bold text-stone-900">
-                {deliveryTotal === 0 ? "Free" : formatCurrency(deliveryTotal)}
+                {formatCurrency(deliveryTotal)}
               </dd>
             </div>
             <div className="flex justify-between border-t border-stone-100 pt-2 text-base">
@@ -213,8 +204,7 @@ export function CartPage() {
           </dl>
 
           <div className="mt-4 rounded-xl bg-emerald-50 px-3 py-2 text-xs leading-relaxed text-emerald-800">
-            Each farmer is a separate order. Delivery is ₹{DELIVERY_FEE}, waived when a farmer&apos;s
-            subtotal reaches {formatCurrency(FREE_DELIVERY_THRESHOLD)}.
+            Each farmer is a separate order. Free delivery on every order.
           </div>
 
           <button

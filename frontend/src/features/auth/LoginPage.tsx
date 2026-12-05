@@ -72,7 +72,7 @@ export function LoginPage() {
         <ul className="mt-10 space-y-3 text-sm font-medium text-emerald-50/90">
           <li className="flex items-center gap-2"><Sprout className="h-4 w-4 text-amber-300" aria-hidden /> Farm-fresh produce, daily</li>
           <li className="flex items-center gap-2"><Sprout className="h-4 w-4 text-amber-300" aria-hidden /> Cash on delivery, no advance</li>
-          <li className="flex items-center gap-2"><Sprout className="h-4 w-4 text-amber-300" aria-hidden /> Free delivery above ₹500</li>
+          <li className="flex items-center gap-2"><Sprout className="h-4 w-4 text-amber-300" aria-hidden /> Free delivery</li>
         </ul>
       </aside>
 

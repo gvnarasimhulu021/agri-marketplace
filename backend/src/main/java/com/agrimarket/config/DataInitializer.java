@@ -43,8 +43,6 @@ import java.util.Map;
 public class DataInitializer implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataInitializer.class);
-    private static final BigDecimal FREE_DELIVERY = new BigDecimal("500.00");
-    private static final BigDecimal DELIVERY_FEE = new BigDecimal("49.00");
 
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
@@ -253,7 +251,7 @@ public class DataInitializer implements ApplicationRunner {
                 .map(OrderItem::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal fee = subtotal.compareTo(FREE_DELIVERY) >= 0 ? new BigDecimal("0.00") : DELIVERY_FEE;
+        BigDecimal fee = BigDecimal.ZERO.setScale(2);
         order.setSubtotal(subtotal);
         order.setDeliveryFee(fee);
         order.setTotalAmount(subtotal.add(fee));

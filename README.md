@@ -161,8 +161,8 @@ order view, farmer product create, admin dashboard/users/products/orders, and th
 | Admin | `GET /api/admin/dashboard`, users list/detail/status/edit/block, product moderation, order monitoring/override |
 
 Rules enforced server-side: one order per farmer per checkout (shared
-`checkoutGroupId`), cash on delivery for every order, ₹49 delivery fee waived at
-₹500+, price/title snapshots on order items,
+`checkoutGroupId`), cash on delivery for every order, free delivery on all orders,
+price/title snapshots on order items,
 `PENDING → CONFIRMED → OUT_FOR_DELIVERY → DELIVERED` state machine, restock on
 cancellation, optimistic stock decrement with retry (`409 STOCK_CONFLICT`), and
 only `ACTIVE` products from `ACTIVE` farmers in the public catalog. A COD order is

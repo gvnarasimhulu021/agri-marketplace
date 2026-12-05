@@ -26,7 +26,7 @@ import { Container } from "../../components/layout/Container";
 import { Input, Textarea } from "../../components/ui/Input";
 import { useToast } from "../../components/ui/Toast";
 import { formatCurrency } from "../../lib/format";
-import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, UNIT_SHORT } from "../../lib/constants";
+import { UNIT_SHORT } from "../../lib/constants";
 import type { CheckoutResponse } from "../../types/order";
 import { cartQueryKey } from "../../hooks/useCart";
 
@@ -268,11 +268,8 @@ export function CheckoutPage() {
     groups.set(item.farmerId, group);
   }
   const groupList = [...groups.values()];
-  const deliveryTotal = groupList.reduce(
-    (sum, group) => sum + (group.subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE),
-    0,
-  );
-  const grandTotal = cart.subtotal + deliveryTotal;
+  const deliveryTotal = 0;
+  const grandTotal = cart.subtotal;
 
   return (
     <Container className="py-6 sm:py-8">
@@ -388,10 +385,7 @@ export function CheckoutPage() {
                     ))}
                   </ul>
                   <p className="mt-2 text-right text-[11px] text-stone-500">
-                    Delivery:{" "}
-                    <span className="font-semibold text-stone-700">
-                      {group.subtotal >= FREE_DELIVERY_THRESHOLD ? "Free" : formatCurrency(DELIVERY_FEE)}
-                    </span>
+                    Delivery: <span className="font-semibold text-stone-700">Free</span>
                   </p>
                 </div>
               ))}
@@ -408,9 +402,7 @@ export function CheckoutPage() {
             </div>
             <div className="flex justify-between">
               <dt className="text-stone-500">Delivery</dt>
-              <dd className="font-bold text-stone-900">
-                {deliveryTotal === 0 ? "Free" : formatCurrency(deliveryTotal)}
-              </dd>
+              <dd className="font-bold text-stone-900">{formatCurrency(deliveryTotal)}</dd>
             </div>
             <div className="flex justify-between border-t border-stone-100 pt-2 text-base">
               <dt className="font-bold text-stone-800">Total payable</dt>
@@ -458,7 +450,7 @@ export function CheckoutPage() {
           </p>
           <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-stone-400">
             <BadgeIndianRupee className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-            Free delivery above ₹{FREE_DELIVERY_THRESHOLD}, otherwise ₹{DELIVERY_FEE} per farmer.
+            Free delivery on every order.
           </p>
         </aside>
       </form>

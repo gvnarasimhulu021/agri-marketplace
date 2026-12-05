@@ -2,7 +2,6 @@ package com.agrimarket.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -70,25 +69,7 @@ public class AppProperties {
 
     public static class Marketplace {
 
-        private BigDecimal deliveryFee = new BigDecimal("49.00");
-        private BigDecimal freeDeliveryThreshold = new BigDecimal("500.00");
         private boolean farmerRequiresApproval = false;
-
-        public BigDecimal getDeliveryFee() {
-            return deliveryFee;
-        }
-
-        public void setDeliveryFee(BigDecimal deliveryFee) {
-            this.deliveryFee = deliveryFee;
-        }
-
-        public BigDecimal getFreeDeliveryThreshold() {
-            return freeDeliveryThreshold;
-        }
-
-        public void setFreeDeliveryThreshold(BigDecimal freeDeliveryThreshold) {
-            this.freeDeliveryThreshold = freeDeliveryThreshold;
-        }
 
         public boolean isFarmerRequiresApproval() {
             return farmerRequiresApproval;

@@ -40,7 +40,7 @@ const trustItems = [
   { icon: ShieldCheck, title: "Verified farms", text: "Every farmer is reviewed before listing." },
   { icon: Truck, title: "Farm-fresh delivery", text: "Produce travels direct from the farm." },
   { icon: Wallet, title: "Cash on delivery", text: "Pay the farmer in cash when your order arrives." },
-  { icon: BadgeIndianRupee, title: "Free over ₹500", text: "Flat ₹49 delivery below the threshold." },
+  { icon: BadgeIndianRupee, title: "Free delivery", text: "No delivery charge on any order." },
 ];
 
 export function CatalogPage() {
@@ -281,7 +281,7 @@ export function CatalogPage() {
                   )}
                   <span className="hero-metric">
                     <Truck className="h-4 w-4 text-emerald-300" aria-hidden />
-                    Free over ₹500
+                    Free delivery
                   </span>
                   <span className="hero-metric">
                     <Wallet className="h-4 w-4 text-amber-300" aria-hidden />
@@ -296,7 +296,7 @@ export function CatalogPage() {
                   </span>
                   <span className="hero-metric">
                     <Truck className="h-4 w-4 text-emerald-300" aria-hidden />
-                    Free delivery above ₹500
+                    Free delivery
                   </span>
                   <span className="hero-metric">
                     <Wallet className="h-4 w-4 text-amber-300" aria-hidden />
@@ -368,7 +368,7 @@ export function CatalogPage() {
             </div>
             <div className="float-badge gold absolute -right-5 -bottom-6 flex items-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold">
               <BadgeIndianRupee className="h-4 w-4" aria-hidden />
-              Free over ₹500
+              Free delivery
             </div>
           </div>
         </Container>

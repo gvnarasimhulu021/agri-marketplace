@@ -1,6 +1,5 @@
 package com.agrimarket.service;
 
-import com.agrimarket.config.AppProperties;
 import com.agrimarket.dto.common.PageResponse;
 import com.agrimarket.dto.order.CancelOrderRequest;
 import com.agrimarket.dto.order.CheckoutRequest;
@@ -67,7 +66,6 @@ public class OrderService {
     private final CartItemRepository cartItemRepository;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
-    private final AppProperties properties;
     private final TransactionTemplate transactionTemplate;
 
     public OrderService(OrderRepository orderRepository,
@@ -75,14 +73,12 @@ public class OrderService {
                         CartItemRepository cartItemRepository,
                         UserRepository userRepository,
                         ProductRepository productRepository,
-                        AppProperties properties,
                         TransactionTemplate transactionTemplate) {
         this.orderRepository = orderRepository;
         this.historyRepository = historyRepository;
         this.cartItemRepository = cartItemRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
-        this.properties = properties;
         this.transactionTemplate = transactionTemplate;
     }
 
@@ -242,9 +238,7 @@ public class OrderService {
             }
 
             subtotal = subtotal.setScale(2, RoundingMode.HALF_UP);
-            BigDecimal deliveryFee = subtotal.compareTo(properties.getMarketplace().getFreeDeliveryThreshold()) >= 0
-                    ? ZERO
-                    : properties.getMarketplace().getDeliveryFee();
+            BigDecimal deliveryFee = BigDecimal.ZERO.setScale(2);
             order.setSubtotal(subtotal);
             order.setDeliveryFee(deliveryFee);
             order.setTotalAmount(subtotal.add(deliveryFee));
