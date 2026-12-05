@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { ClipboardList, LayoutDashboard, Package, Users } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Package, Users, WalletCards } from "lucide-react";
 import { cn } from "../../lib/format";
 import { Container } from "./Container";
 import type { Role } from "../../types/api";
@@ -9,12 +9,14 @@ const items: Record<"FARMER" | "ADMIN", { to: string; label: string; icon: typeo
     { to: "/farmer", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/farmer/products", label: "Products", icon: Package },
     { to: "/farmer/orders", label: "Orders", icon: ClipboardList },
+    { to: "/farmer/payout-settings", label: "Payout Details", icon: WalletCards },
   ],
   ADMIN: [
     { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
     { to: "/admin/users", label: "Users", icon: Users },
     { to: "/admin/products", label: "Products", icon: Package },
     { to: "/admin/orders", label: "Orders", icon: ClipboardList },
+    { to: "/admin/settlements", label: "Settlements", icon: WalletCards },
   ],
 };
 

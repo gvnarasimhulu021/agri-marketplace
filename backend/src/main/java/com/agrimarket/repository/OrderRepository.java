@@ -2,6 +2,7 @@ package com.agrimarket.repository;
 
 import com.agrimarket.entity.Order;
 import com.agrimarket.enums.OrderStatus;
+import com.agrimarket.enums.PaymentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -30,6 +31,13 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     Optional<Order> findByIdAndBuyerId(Long id, Long buyerId);
 
     Optional<Order> findByIdAndFarmerId(Long id, Long farmerId);
+
+    @EntityGraph(attributePaths = {"buyer", "farmer"})
+    List<Order> findAllByCheckoutGroupIdAndBuyerIdOrderByIdAsc(String checkoutGroupId, Long buyerId);
+
+    @EntityGraph(attributePaths = {"buyer", "farmer"})
+    List<Order> findAllByPaymentMethodAndPaymentStatusOrderByPlacedAtDesc(String paymentMethod,
+                                                                          PaymentStatus paymentStatus);
 
     long countByBuyerId(Long buyerId);
 

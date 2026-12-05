@@ -1,12 +1,15 @@
 package com.agrimarket.controller;
 
 import com.agrimarket.dto.common.PageResponse;
+import com.agrimarket.dto.farmer.PayoutDetailsRequest;
+import com.agrimarket.dto.farmer.PayoutDetailsResponse;
 import com.agrimarket.dto.order.FarmerDashboardResponse;
 import com.agrimarket.dto.order.OrderResponse;
 import com.agrimarket.dto.order.OrderStatusUpdateRequest;
 import com.agrimarket.enums.OrderStatus;
 import com.agrimarket.security.SecurityUtils;
 import com.agrimarket.service.OrderService;
+import com.agrimarket.service.PayoutDetailsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -17,6 +20,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,15 +35,29 @@ import java.time.Instant;
 public class FarmerOrderController {
 
     private final OrderService orderService;
+    private final PayoutDetailsService payoutDetailsService;
 
-    public FarmerOrderController(OrderService orderService) {
+    public FarmerOrderController(OrderService orderService, PayoutDetailsService payoutDetailsService) {
         this.orderService = orderService;
+        this.payoutDetailsService = payoutDetailsService;
     }
 
     @Operation(summary = "Farmer KPI counters")
     @GetMapping("/dashboard")
     public FarmerDashboardResponse dashboard() {
         return orderService.farmerDashboard(SecurityUtils.currentUserId());
+    }
+
+    @Operation(summary = "View payout details for the authenticated farmer")
+    @GetMapping("/payout-details")
+    public PayoutDetailsResponse payoutDetails() {
+        return payoutDetailsService.get(SecurityUtils.currentUserId());
+    }
+
+    @Operation(summary = "Save payout details for the authenticated farmer")
+    @PutMapping("/payout-details")
+    public PayoutDetailsResponse updatePayoutDetails(@Valid @RequestBody PayoutDetailsRequest request) {
+        return payoutDetailsService.update(SecurityUtils.currentUserId(), request);
     }
 
     @Operation(summary = "List orders for the authenticated farmer")

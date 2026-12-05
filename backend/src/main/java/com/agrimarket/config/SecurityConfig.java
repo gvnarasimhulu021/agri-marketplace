@@ -92,6 +92,7 @@ public class SecurityConfig {
                     }
 
                     // Role-scoped areas
+                    auth.requestMatchers("/api/payments/**").hasRole("BUYER");
                     auth.requestMatchers("/api/cart/**", "/api/orders/**").hasRole("BUYER");
                     auth.requestMatchers("/api/farmer/**").hasRole("FARMER");
                     auth.requestMatchers("/api/admin/**").hasRole("ADMIN");

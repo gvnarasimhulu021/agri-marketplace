@@ -29,6 +29,8 @@ public final class OrderMapper {
                 order.getStatus(),
                 order.getPaymentMethod(),
                 order.getPaymentStatus(),
+                order.getPayoutStatus(),
+                order.getPayoutReference(),
                 order.getBuyer().getId(),
                 order.getBuyer().getName(),
                 order.getFarmer().getId(),

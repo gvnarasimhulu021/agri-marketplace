@@ -155,6 +155,17 @@ function FarmerOrderRow({
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-mono text-xs font-bold text-stone-400">{order.orderNumber}</p>
             <OrderStatusBadge status={order.status} />
+            {order.payoutStatus !== "NOT_APPLICABLE" && (
+              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                order.payoutStatus === "SETTLED"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-amber-50 text-amber-800"
+              }`}>
+                {order.payoutStatus === "SETTLED"
+                  ? `Settled${order.payoutReference ? ` · ${order.payoutReference}` : ""}`
+                  : "Pending settlement"}
+              </span>
+            )}
           </div>
           <p className="mt-1 text-sm font-bold text-stone-900">{order.buyerName}</p>
           <p className="mt-0.5 truncate text-xs text-stone-500">{summary}</p>
@@ -167,7 +178,9 @@ function FarmerOrderRow({
           <div className="text-right">
             <p className="text-base font-extrabold text-stone-900">{formatCurrency(order.totalAmount)}</p>
             <p className="text-[11px] text-stone-400">
-              {order.paymentStatus === "PAID" ? "Paid on delivery" : "Cash on delivery"}
+              {order.paymentStatus === "PAID"
+                ? order.paymentMethod === "RAZORPAY" ? "Paid online" : "Cash collected"
+                : order.paymentMethod === "RAZORPAY" ? "Online payment pending" : "Cash on delivery"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

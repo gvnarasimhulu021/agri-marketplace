@@ -19,11 +19,13 @@ import { FarmerProductsPage } from "./features/farmer/FarmerProductsPage";
 import { FarmerProductFormPage } from "./features/farmer/FarmerProductFormPage";
 import { FarmerOrdersPage } from "./features/farmer/FarmerOrdersPage";
 import { FarmerOrderDetailPage } from "./features/farmer/FarmerOrderDetailPage";
+import { FarmerPayoutSettingsPage } from "./features/farmer/FarmerPayoutSettingsPage";
 import { AdminDashboardPage } from "./features/admin/AdminDashboardPage";
 import { AdminUsersPage } from "./features/admin/AdminUsersPage";
 import { AdminProductsPage } from "./features/admin/AdminProductsPage";
 import { AdminOrdersPage } from "./features/admin/AdminOrdersPage";
 import { AdminOrderDetailPage } from "./features/admin/AdminOrderDetailPage";
+import { AdminSettlementsPage } from "./features/admin/AdminSettlementsPage";
 import { ForbiddenPage, NotFoundPage } from "./features/misc/ErrorPages";
 
 const queryClient = new QueryClient({
@@ -74,6 +76,7 @@ export default function App() {
                   <Route path="farmer/products/:id/edit" element={<FarmerProductFormPage />} />
                   <Route path="farmer/orders" element={<FarmerOrdersPage />} />
                   <Route path="farmer/orders/:id" element={<FarmerOrderDetailPage />} />
+                  <Route path="farmer/payout-settings" element={<FarmerPayoutSettingsPage />} />
                 </Route>
 
                 <Route
@@ -88,6 +91,7 @@ export default function App() {
                   <Route path="admin/products" element={<AdminProductsPage />} />
                   <Route path="admin/orders" element={<AdminOrdersPage />} />
                   <Route path="admin/orders/:id" element={<AdminOrderDetailPage />} />
+                  <Route path="admin/settlements" element={<AdminSettlementsPage />} />
                 </Route>
 
                 <Route path="*" element={<NotFoundPage />} />

@@ -17,6 +17,7 @@ import com.agrimarket.entity.User;
 import com.agrimarket.enums.AccountStatus;
 import com.agrimarket.enums.OrderStatus;
 import com.agrimarket.enums.PaymentStatus;
+import com.agrimarket.enums.PayoutStatus;
 import com.agrimarket.enums.ProductStatus;
 import com.agrimarket.exception.BadRequestException;
 import com.agrimarket.exception.ConflictException;
@@ -96,7 +97,7 @@ public class OrderService {
     public CheckoutResponse checkout(Long buyerId, CheckoutRequest request) {
         for (int attempt = 1; attempt <= MAX_CHECKOUT_ATTEMPTS; attempt++) {
             try {
-                return transactionTemplate.execute(status -> doCheckout(buyerId, request));
+                return transactionTemplate.execute(status -> doCheckout(buyerId, request, "COD", true));
             } catch (OptimisticLockingFailureException ex) {
                 if (attempt == MAX_CHECKOUT_ATTEMPTS) {
                     throw new ConflictException("STOCK_CONFLICT",
@@ -107,7 +108,72 @@ public class OrderService {
         throw new IllegalStateException("Checkout retry loop exhausted");
     }
 
-    private CheckoutResponse doCheckout(Long buyerId, CheckoutRequest request) {
+    public CheckoutResponse createOnlineCheckout(Long buyerId, CheckoutRequest request) {
+        return transactionTemplate.execute(status -> doCheckout(buyerId, request, "RAZORPAY", false));
+    }
+
+    @Transactional
+    public void attachRazorpayOrderId(Long buyerId, String checkoutGroupId, String razorpayOrderId) {
+        List<Order> orders = orderRepository.findAllByCheckoutGroupIdAndBuyerIdOrderByIdAsc(checkoutGroupId, buyerId);
+        if (orders.isEmpty() || orders.stream().anyMatch(order ->
+                order.getPaymentStatus() != PaymentStatus.PENDING || order.getRazorpayOrderId() != null)) {
+            throw new ConflictException("CHECKOUT_EXPIRED", "This checkout is no longer available.");
+        }
+        orders.forEach(order -> order.setRazorpayOrderId(razorpayOrderId));
+        orderRepository.saveAll(orders);
+    }
+
+    @Transactional
+    public CheckoutResponse completeOnlinePayment(Long buyerId,
+                                                  String checkoutGroupId,
+                                                  String razorpayOrderId,
+                                                  String razorpayPaymentId,
+                                                  String razorpaySignature) {
+        List<Order> orders = orderRepository.findAllByCheckoutGroupIdAndBuyerIdOrderByIdAsc(checkoutGroupId, buyerId);
+        if (orders.isEmpty() || orders.stream().anyMatch(order ->
+                !razorpayOrderId.equals(order.getRazorpayOrderId()))) {
+            throw new ConflictException("PAYMENT_ORDER_MISMATCH", "Payment does not match this checkout.");
+        }
+
+        boolean alreadyPaid = orders.stream().allMatch(order ->
+                order.getPaymentStatus() == PaymentStatus.PAID
+                        && razorpayPaymentId.equals(order.getRazorpayPaymentId()));
+        if (alreadyPaid) {
+            return checkoutResponse(orders, checkoutGroupId);
+        }
+        if (orders.stream().anyMatch(order -> order.getPaymentStatus() != PaymentStatus.PENDING
+                || order.getStatus() != OrderStatus.PENDING)) {
+            throw new ConflictException("CHECKOUT_EXPIRED", "This checkout is no longer available.");
+        }
+
+        for (Order order : orders) {
+            for (OrderItem item : order.getItems()) {
+                Product product = item.getProduct();
+                if (!isPurchasable(product) || item.getQuantity() > product.getStockQuantity()) {
+                    throw new ConflictException("STOCK_CONFLICT",
+                            "Stock changed while payment was processing. Contact support with your payment reference.");
+                }
+            }
+        }
+        for (Order order : orders) {
+            for (OrderItem item : order.getItems()) {
+                decrementStock(item.getProduct(), item.getQuantity());
+            }
+            order.setStockDeducted(true);
+            order.setPaymentStatus(PaymentStatus.PAID);
+            order.setPayoutStatus(PayoutStatus.PENDING_SETTLEMENT);
+            order.setRazorpayPaymentId(razorpayPaymentId);
+            order.setRazorpaySignature(razorpaySignature);
+        }
+
+        orderRepository.saveAll(orders);
+        orderRepository.flush();
+        cartItemRepository.deleteAllByBuyerId(buyerId);
+        return checkoutResponse(orders, checkoutGroupId);
+    }
+
+    private CheckoutResponse doCheckout(Long buyerId, CheckoutRequest request, String paymentMethod,
+                                        boolean deductStock) {
         List<CartItem> cart = cartItemRepository.findAllDetailedByBuyerId(buyerId);
         if (cart.isEmpty()) {
             throw new BadRequestException("CART_EMPTY", "Your cart is empty.");
@@ -144,7 +210,7 @@ public class OrderService {
             order.setBuyer(buyer);
             order.setFarmer(farmer);
             order.setStatus(OrderStatus.PENDING);
-            order.setPaymentMethod("COD");
+            order.setPaymentMethod(paymentMethod);
             order.setPaymentStatus(PaymentStatus.PENDING);
             order.setDeliveryAddress(request.deliveryAddress().trim());
             order.setDeliveryPhone(request.deliveryPhone().trim());
@@ -169,7 +235,9 @@ public class OrderService {
                 order.addItem(item);
 
                 subtotal = subtotal.add(lineTotal);
-                decrementStock(product, quantity);
+                if (deductStock) {
+                    decrementStock(product, quantity);
+                }
             }
 
             subtotal = subtotal.setScale(2, RoundingMode.HALF_UP);
@@ -179,16 +247,22 @@ public class OrderService {
             order.setSubtotal(subtotal);
             order.setDeliveryFee(deliveryFee);
             order.setTotalAmount(subtotal.add(deliveryFee));
+            order.setStockDeducted(deductStock);
 
             Order saved = orderRepository.save(order);
             historyRepository.save(history(saved, null, OrderStatus.PENDING, buyer, "Order placed"));
             orders.add(saved);
         }
 
-        // Fail inside the retryable transaction if another buyer won a version race.
-        orderRepository.flush();
-        cartItemRepository.deleteAll(cart);
+        if (deductStock) {
+            // Fail inside the retryable transaction if another buyer won a version race.
+            orderRepository.flush();
+            cartItemRepository.deleteAll(cart);
+        }
+        return checkoutResponse(orders, checkoutGroupId);
+    }
 
+    private static CheckoutResponse checkoutResponse(List<Order> orders, String checkoutGroupId) {
         List<OrderResponse> responses = orders.stream()
                 .map(order -> OrderMapper.toResponse(order, null))
                 .toList();
@@ -252,6 +326,7 @@ public class OrderService {
     public OrderResponse farmerUpdateStatus(Long farmerId, Long orderId, OrderStatusUpdateRequest request) {
         Order order = orderRepository.findByIdAndFarmerId(orderId, farmerId)
                 .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order not found."));
+        ensurePaidBeforeProgress(order, request.status());
         if (!isAllowedForSeller(order.getStatus(), request.status())) {
             throw illegalTransition(order.getStatus(), request.status());
         }
@@ -299,6 +374,7 @@ public class OrderService {
     public OrderResponse adminUpdateStatus(Long adminId, Long orderId, OrderStatusUpdateRequest request) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order not found."));
+        ensurePaidBeforeProgress(order, request.status());
         if (!isAllowedForSeller(order.getStatus(), request.status())) {
             throw illegalTransition(order.getStatus(), request.status());
         }
@@ -402,6 +478,9 @@ public class OrderService {
     }
 
     private void restock(Order order) {
+        if (!order.isStockDeducted()) {
+            return;
+        }
         for (OrderItem item : order.getItems()) {
             Product product = item.getProduct();
             int restored = product.getStockQuantity() + item.getQuantity();
@@ -412,6 +491,7 @@ public class OrderService {
                 product.setStatus(ProductStatus.ACTIVE);
             }
         }
+        order.setStockDeducted(false);
     }
 
     private static boolean isPurchasable(Product product) {
@@ -442,6 +522,15 @@ public class OrderService {
             return current == OrderStatus.PENDING || current == OrderStatus.CONFIRMED;
         }
         return false;
+    }
+
+    private static void ensurePaidBeforeProgress(Order order, OrderStatus next) {
+        if ("RAZORPAY".equals(order.getPaymentMethod())
+                && order.getPaymentStatus() != PaymentStatus.PAID
+                && next != OrderStatus.CANCELLED) {
+            throw new ConflictException("PAYMENT_PENDING",
+                    "This online order cannot be processed until payment is verified.");
+        }
     }
 
     private static InvalidStatusTransitionException illegalTransition(OrderStatus current, OrderStatus next) {

@@ -167,7 +167,9 @@ function AdminOrderRow({
           <div className="text-right">
             <p className="text-base font-extrabold text-stone-900">{formatCurrency(order.totalAmount)}</p>
             <p className="text-[11px] text-stone-400">
-              {order.paymentStatus === "PAID" ? "Paid on delivery" : "Cash on delivery"}
+              {order.paymentStatus === "PAID"
+                ? order.paymentMethod === "RAZORPAY" ? "Paid online" : "Cash collected"
+                : order.paymentMethod === "RAZORPAY" ? "Online payment pending" : "Cash on delivery"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

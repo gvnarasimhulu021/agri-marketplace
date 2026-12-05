@@ -12,6 +12,7 @@ import {
   ShoppingBasket,
   Sparkles,
   Users,
+  WalletCards,
   Wheat,
   X,
 } from "lucide-react";
@@ -36,6 +37,7 @@ function navigationFor(role: string | undefined): NavItem[] {
       { to: "/farmer", label: "Dashboard", icon: LayoutDashboard },
       { to: "/farmer/products", label: "Products", icon: Package },
       { to: "/farmer/orders", label: "Orders", icon: ClipboardList },
+      { to: "/farmer/payout-settings", label: "Payout Details", icon: WalletCards },
     ];
   }
   if (role === "ADMIN") {
@@ -44,6 +46,7 @@ function navigationFor(role: string | undefined): NavItem[] {
       { to: "/admin/users", label: "Users", icon: Users },
       { to: "/admin/products", label: "Products", icon: Package },
       { to: "/admin/orders", label: "Orders", icon: ClipboardList },
+      { to: "/admin/settlements", label: "Settlements", icon: WalletCards },
     ];
   }
   return [];
@@ -84,6 +87,7 @@ export function Navbar() {
             { to: "/farmer/products", label: "My Produce", icon: Package, end: true },
             { to: "/farmer/products/new", label: "Add Produce", icon: Plus, end: true },
             { to: "/farmer/orders", label: "Orders", icon: ClipboardList, end: true },
+            { to: "/farmer/payout-settings", label: "Payout Details", icon: WalletCards, end: true },
           ]
         : user?.role === "BUYER"
           ? [

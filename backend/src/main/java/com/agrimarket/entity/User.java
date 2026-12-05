@@ -54,6 +54,21 @@ public class User extends BaseEntity {
     @Column(length = 80)
     private String state;
 
+    @Column(name = "payout_account_name", length = 120)
+    private String payoutAccountName;
+
+    @Column(name = "payout_upi_id", length = 120)
+    private String payoutUpiId;
+
+    @Column(name = "payout_bank_name", length = 120)
+    private String payoutBankName;
+
+    @Column(name = "payout_account_number", length = 40)
+    private String payoutAccountNumber;
+
+    @Column(name = "payout_ifsc_code", length = 20)
+    private String payoutIfscCode;
+
     public User() {
         // required by JPA
     }
@@ -136,5 +151,45 @@ public class User extends BaseEntity {
 
     public void setState(String state) {
         this.state = state;
+    }
+
+    public String getPayoutAccountName() {
+        return payoutAccountName;
+    }
+
+    public void setPayoutAccountName(String payoutAccountName) {
+        this.payoutAccountName = payoutAccountName;
+    }
+
+    public String getPayoutUpiId() {
+        return payoutUpiId;
+    }
+
+    public void setPayoutUpiId(String payoutUpiId) {
+        this.payoutUpiId = payoutUpiId;
+    }
+
+    public String getPayoutBankName() {
+        return payoutBankName;
+    }
+
+    public void setPayoutBankName(String payoutBankName) {
+        this.payoutBankName = payoutBankName;
+    }
+
+    public String getPayoutAccountNumber() {
+        return payoutAccountNumber;
+    }
+
+    public void setPayoutAccountNumber(String payoutAccountNumber) {
+        this.payoutAccountNumber = payoutAccountNumber;
+    }
+
+    public String getPayoutIfscCode() {
+        return payoutIfscCode;
+    }
+
+    public void setPayoutIfscCode(String payoutIfscCode) {
+        this.payoutIfscCode = payoutIfscCode;
     }
 }

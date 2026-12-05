@@ -1,8 +1,8 @@
 package com.agrimarket.enums;
 
 public enum PaymentStatus {
-    /** Cash is still to be collected when the order arrives. */
+    /** Payment has not yet been collected or verified. */
     PENDING,
-    /** Cash has been collected on delivery. */
+    /** Payment was collected in cash or verified by the payment gateway. */
     PAID
 }

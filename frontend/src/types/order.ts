@@ -1,6 +1,7 @@
 import type { OrderStatus, ProductUnit } from "./api";
 
 export type PaymentStatus = "PENDING" | "PAID";
+export type PayoutStatus = "NOT_APPLICABLE" | "PENDING_SETTLEMENT" | "SETTLED";
 
 export interface OrderItem {
   id: number;
@@ -28,6 +29,8 @@ export interface Order {
   status: OrderStatus;
   paymentMethod: string;
   paymentStatus: PaymentStatus;
+  payoutStatus: PayoutStatus;
+  payoutReference: string | null;
   buyerId: number;
   buyerName: string;
   farmerId: number;

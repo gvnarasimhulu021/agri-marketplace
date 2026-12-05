@@ -1,6 +1,7 @@
 package com.agrimarket.dto.order;
 
 import com.agrimarket.enums.PaymentStatus;
+import com.agrimarket.enums.PayoutStatus;
 
 import java.time.Instant;
 
@@ -11,6 +12,8 @@ public record OrderResponse(
         com.agrimarket.enums.OrderStatus status,
         String paymentMethod,
         PaymentStatus paymentStatus,
+        PayoutStatus payoutStatus,
+        String payoutReference,
         Long buyerId,
         String buyerName,
         Long farmerId,

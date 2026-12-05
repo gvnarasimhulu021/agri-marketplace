@@ -2,6 +2,7 @@ package com.agrimarket.entity;
 
 import com.agrimarket.enums.OrderStatus;
 import com.agrimarket.enums.PaymentStatus;
+import com.agrimarket.enums.PayoutStatus;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -66,6 +67,28 @@ public class Order extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_status", nullable = false, length = 20)
     private PaymentStatus paymentStatus = PaymentStatus.PENDING;
+
+    @Column(name = "razorpay_order_id", length = 64)
+    private String razorpayOrderId;
+
+    @Column(name = "razorpay_payment_id", length = 64)
+    private String razorpayPaymentId;
+
+    @Column(name = "razorpay_signature", length = 128)
+    private String razorpaySignature;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payout_status", nullable = false, length = 30)
+    private PayoutStatus payoutStatus = PayoutStatus.NOT_APPLICABLE;
+
+    @Column(name = "payout_reference", length = 100)
+    private String payoutReference;
+
+    @Column(name = "settled_at")
+    private Instant settledAt;
+
+    @Column(name = "stock_deducted", nullable = false)
+    private boolean stockDeducted;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal subtotal;
@@ -159,6 +182,62 @@ public class Order extends BaseEntity {
 
     public void setPaymentStatus(PaymentStatus paymentStatus) {
         this.paymentStatus = paymentStatus;
+    }
+
+    public String getRazorpayOrderId() {
+        return razorpayOrderId;
+    }
+
+    public void setRazorpayOrderId(String razorpayOrderId) {
+        this.razorpayOrderId = razorpayOrderId;
+    }
+
+    public String getRazorpayPaymentId() {
+        return razorpayPaymentId;
+    }
+
+    public void setRazorpayPaymentId(String razorpayPaymentId) {
+        this.razorpayPaymentId = razorpayPaymentId;
+    }
+
+    public String getRazorpaySignature() {
+        return razorpaySignature;
+    }
+
+    public void setRazorpaySignature(String razorpaySignature) {
+        this.razorpaySignature = razorpaySignature;
+    }
+
+    public PayoutStatus getPayoutStatus() {
+        return payoutStatus;
+    }
+
+    public void setPayoutStatus(PayoutStatus payoutStatus) {
+        this.payoutStatus = payoutStatus;
+    }
+
+    public String getPayoutReference() {
+        return payoutReference;
+    }
+
+    public void setPayoutReference(String payoutReference) {
+        this.payoutReference = payoutReference;
+    }
+
+    public Instant getSettledAt() {
+        return settledAt;
+    }
+
+    public void setSettledAt(Instant settledAt) {
+        this.settledAt = settledAt;
+    }
+
+    public boolean isStockDeducted() {
+        return stockDeducted;
+    }
+
+    public void setStockDeducted(boolean stockDeducted) {
+        this.stockDeducted = stockDeducted;
     }
 
     public BigDecimal getSubtotal() {

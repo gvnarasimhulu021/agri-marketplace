@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   BadgeIndianRupee,
   Banknote,
   CheckCircle2,
+  CreditCard,
   MapPin,
   Phone,
   ShieldCheck,
@@ -13,6 +14,7 @@ import {
   Truck,
 } from "lucide-react";
 import { ordersApi } from "../../api/orders.api";
+import { paymentsApi } from "../../api/payments.api";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { useCart } from "../../hooks/useCart";
@@ -28,8 +30,39 @@ import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD, UNIT_SHORT } from "../../lib/con
 import type { CheckoutResponse } from "../../types/order";
 import { cartQueryKey } from "../../hooks/useCart";
 
+interface RazorpaySuccess {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on: (event: "payment.failed", handler: (response: { error?: { description?: string } }) => void) => void;
+}
+
+interface RazorpayOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  prefill: { name?: string; email?: string; contact?: string };
+  handler: (response: RazorpaySuccess) => void;
+  modal: { ondismiss: () => void };
+  theme: { color: string };
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayOptions) => RazorpayInstance;
+  }
+}
+
 export function CheckoutPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { data: cart, isLoading } = useCart();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -42,6 +75,8 @@ export function CheckoutPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [result, setResult] = useState<CheckoutResponse | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<"COD" | "RAZORPAY">("COD");
+  const [onlinePending, setOnlinePending] = useState(false);
 
   const invalidateAfterOrder = () => {
     queryClient.invalidateQueries({ queryKey: cartQueryKey(user?.id) });
@@ -75,6 +110,7 @@ export function CheckoutPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (paymentMethod !== "COD") return;
     setFormError(null);
     const parsed = checkoutSchema.safeParse(values);
     if (!parsed.success) {
@@ -89,6 +125,71 @@ export function CheckoutPage() {
     });
   };
 
+  const startOnlinePayment = async () => {
+    setFormError(null);
+    const parsed = checkoutSchema.safeParse(values);
+    if (!parsed.success) {
+      setErrors(firstError(parsed.error));
+      return;
+    }
+    setErrors({});
+    setOnlinePending(true);
+    try {
+      const paymentOrder = await paymentsApi.createRazorpayOrder({
+        deliveryAddress: parsed.data.deliveryAddress,
+        deliveryPhone: parsed.data.deliveryPhone,
+        deliveryNotes: parsed.data.deliveryNotes || undefined,
+      });
+      if (!window.Razorpay) {
+        throw new Error("Razorpay Checkout did not load. Refresh the page and try again.");
+      }
+
+      const checkout = new window.Razorpay({
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID || "rzp_test_U8EdIaQ8oTj8Ec",
+        amount: paymentOrder.amount,
+        currency: paymentOrder.currency,
+        name: "AgriMarket",
+        description: "Farm-fresh produce",
+        order_id: paymentOrder.razorpayOrderId,
+        prefill: {
+          name: user?.name,
+          email: user?.email,
+          contact: parsed.data.deliveryPhone,
+        },
+        theme: { color: "#047857" },
+        handler: async (response) => {
+          try {
+            await paymentsApi.verifyRazorpayPayment({
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+              checkoutGroupId: paymentOrder.checkoutGroupId,
+            });
+            invalidateAfterOrder();
+            toast.success("Payment verified and your order is confirmed.");
+            navigate("/orders");
+          } catch (error) {
+            setFormError(
+              error instanceof Error
+                ? `${error.message} Your payment may have been received; contact support with the payment reference.`
+                : "Payment verification failed. Contact support with your payment reference.",
+            );
+            setOnlinePending(false);
+          }
+        },
+        modal: { ondismiss: () => setOnlinePending(false) },
+      });
+      checkout.on("payment.failed", (response) => {
+        setFormError(response.error?.description || "Payment failed. Please try again or choose COD.");
+        setOnlinePending(false);
+      });
+      checkout.open();
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not start online payment.");
+      setOnlinePending(false);
+    }
+  };
+
   if (isLoading) return <PageSpinner label="Preparing checkout" />;
 
   if (result) {
@@ -100,8 +201,9 @@ export function CheckoutPage() {
           </span>
           <h1 className="mt-4 text-xl font-semibold text-stone-900 sm:mt-5 sm:text-3xl sm:font-extrabold">Order placed!</h1>
           <p className="mt-2 text-sm text-stone-600">
-            Each farmer has been notified and will prepare your produce. Keep the exact total ready in
-            cash when your order arrives.
+            {result.orders[0]?.paymentMethod === "RAZORPAY"
+              ? "Your online payment is confirmed. Each farmer will prepare your produce."
+              : "Keep the exact total ready in cash when your order arrives."}
           </p>
           <p className="mt-2 font-mono text-xs text-stone-400">Group {result.checkoutGroupId.slice(0, 8)}</p>
 
@@ -120,7 +222,9 @@ export function CheckoutPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-extrabold text-stone-900">{formatCurrency(order.totalAmount)}</p>
-                  <p className="text-[11px] text-stone-400">Cash on delivery</p>
+                  <p className="text-[11px] text-stone-400">
+                    {order.paymentMethod === "RAZORPAY" ? "Paid online" : "Cash on delivery"}
+                  </p>
                 </div>
               </Link>
             ))}
@@ -181,14 +285,46 @@ export function CheckoutPage() {
 
       <form className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[1fr_380px]" onSubmit={submit} noValidate>
         <div className="space-y-4 sm:space-y-5">
-          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 sm:p-5">
-            <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-amber-900 sm:text-lg sm:font-black">
-              <Banknote className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
-              Cash on delivery
+          <section className="surface-card p-3.5 sm:p-5">
+            <h2 className="text-base font-semibold tracking-tight text-stone-950 sm:text-lg sm:font-black">
+              Choose payment method
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-amber-800">
-              Pay the farmer in cash when your order arrives. Each farmer delivers their own items, so a
-              multi-farmer cart becomes multiple orders with separate delivery fees.
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("RAZORPAY")}
+                aria-pressed={paymentMethod === "RAZORPAY"}
+                className={`rounded-xl border p-3 text-left transition ${
+                  paymentMethod === "RAZORPAY"
+                    ? "border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500"
+                    : "border-stone-200 hover:border-emerald-300"
+                }`}
+              >
+                <span className="flex items-center gap-2 text-sm font-bold text-stone-900">
+                  <CreditCard className="h-4 w-4 text-emerald-700" aria-hidden />
+                  Pay online
+                </span>
+                <span className="mt-1 block text-xs text-stone-500">Razorpay · UPI, Card, NetBanking</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("COD")}
+                aria-pressed={paymentMethod === "COD"}
+                className={`rounded-xl border p-3 text-left transition ${
+                  paymentMethod === "COD"
+                    ? "border-amber-400 bg-amber-50 ring-1 ring-amber-400"
+                    : "border-stone-200 hover:border-amber-300"
+                }`}
+              >
+                <span className="flex items-center gap-2 text-sm font-bold text-stone-900">
+                  <Banknote className="h-4 w-4 text-amber-700" aria-hidden />
+                  Cash on delivery
+                </span>
+                <span className="mt-1 block text-xs text-stone-500">Pay the farmer when it arrives</span>
+              </button>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-stone-500">
+              Each farmer delivers their own items. A multi-farmer cart is split into separate orders.
             </p>
           </section>
 
@@ -288,10 +424,25 @@ export function CheckoutPage() {
             </p>
           )}
 
-          <Button type="submit" fullWidth size="lg" loading={placeOrder.isPending} className="mt-4">
-            Place COD order
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Button>
+          {paymentMethod === "COD" ? (
+            <Button type="submit" fullWidth size="lg" loading={placeOrder.isPending} className="mt-4">
+              Place COD order
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              fullWidth
+              size="lg"
+              loading={onlinePending}
+              disabled={onlinePending}
+              onClick={startOnlinePayment}
+              className="mt-4"
+            >
+              Pay {formatCurrency(grandTotal)} online
+              <CreditCard className="h-4 w-4" aria-hidden />
+            </Button>
+          )}
           <Link to="/cart" className="mt-2 block text-center text-sm font-semibold text-stone-500 hover:text-emerald-700">
             Back to cart
           </Link>
@@ -301,7 +452,9 @@ export function CheckoutPage() {
           </p>
           <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-stone-400">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-            No advance payment required. Pay only when your produce arrives.
+            {paymentMethod === "COD"
+              ? "No advance payment required. Pay only when your produce arrives."
+              : "Your payment is securely processed through Razorpay."}
           </p>
           <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-stone-400">
             <BadgeIndianRupee className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
