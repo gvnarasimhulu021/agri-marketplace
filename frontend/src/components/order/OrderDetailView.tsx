@@ -31,7 +31,16 @@ export function OrderDetailView({
   const counterpartyLabel = viewer === "BUYER" ? "Sold by" : "Buyer";
   const active = live && !isTerminalStatus(order.status);
   const paid = order.paymentStatus === "PAID";
-  const paymentLabel = paid ? "Paid on delivery" : "Cash on delivery";
+  const online = order.paymentMethod === "RAZORPAY";
+  const paymentLabel = online
+    ? paid ? "Paid online" : "Online payment pending"
+    : paid ? "Paid on delivery" : "Cash on delivery";
+  const amountLabel = online
+    ? paid ? "Paid online" : "Pay online"
+    : paid ? "Paid on delivery" : "Pay on delivery";
+  const payoutLabel = order.payoutStatus === "SETTLED"
+    ? `Settled${order.payoutReference ? ` · ${order.payoutReference}` : ""}`
+    : order.payoutStatus === "PENDING_SETTLEMENT" ? "Pending settlement" : "Not applicable";
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -154,6 +163,10 @@ export function OrderDetailView({
             <h2 className="text-base font-extrabold text-stone-900">Payment</h2>
             <dl className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between">
+                <dt className="text-stone-500">Payment method</dt>
+                <dd className="font-semibold text-stone-900">{online ? "Online · Razorpay" : "Cash on delivery"}</dd>
+              </div>
+              <div className="flex justify-between">
                 <dt className="text-stone-500">Subtotal</dt>
                 <dd className="font-semibold text-stone-900">{formatCurrency(order.subtotal)}</dd>
               </div>
@@ -166,22 +179,37 @@ export function OrderDetailView({
               <div className="flex justify-between border-t border-stone-100 pt-2 text-base">
                 <dt className="flex items-center gap-1.5 font-bold text-stone-800">
                   <Wallet className="h-4 w-4 text-emerald-600" aria-hidden />
-                  {paid ? "Paid on delivery" : "Pay on delivery"}
+                  {amountLabel}
                 </dt>
                 <dd className="font-extrabold text-stone-900">{formatCurrency(order.totalAmount)}</dd>
               </div>
+              {online && paid && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-stone-500">Farmer payout</dt>
+                  <dd className="text-right font-semibold text-stone-900">{payoutLabel}</dd>
+                </div>
+              )}
             </dl>
             <p
               className={`mt-3 rounded-lg px-3 py-2 text-xs font-medium ${
-                paid
+                paid && (!online || order.payoutStatus === "SETTLED")
                   ? "bg-emerald-50 text-emerald-800"
                   : "bg-amber-50 text-amber-800"
               }`}
             >
-              {paid
-                ? "Cash collected on delivery. The farmer has received the full amount."
-                : "Cash on delivery. Payment is collected when your order arrives."}
+              {online
+                ? paid
+                  ? "Online payment was received by the platform. Farmer payout is handled separately by the admin."
+                  : "Complete the Razorpay payment to confirm this order."
+                : paid
+                  ? "Cash collected on delivery. This order does not need an online farmer settlement."
+                  : "Cash on delivery. Payment is collected when your order arrives."}
             </p>
+            {order.payoutReminderAt && (
+              <p className="mt-2 text-[11px] text-stone-500">
+                Farmer reminded admin {formatDateTime(order.payoutReminderAt)}.
+              </p>
+            )}
           </section>
 
           {actions && (
@@ -190,6 +218,8 @@ export function OrderDetailView({
               <p className="mt-1 text-xs leading-relaxed text-emerald-800/80">
                 {viewer === "BUYER"
                   ? "You can cancel while the order is still pending."
+                  : viewer === "ADMIN"
+                    ? "Record eligible online farmer payouts after transferring funds; order status changes are also recorded."
                   : "Only the next legal status changes are offered."}
               </p>
               <div className="mt-3">{actions}</div>

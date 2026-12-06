@@ -9,6 +9,7 @@ import { PageSpinner } from "../../components/ui/Spinner";
 import { Container } from "../../components/layout/Container";
 import { OrderDetailView } from "../../components/order/OrderDetailView";
 import { OrderStatusActions } from "../../components/order/OrderStatusActions";
+import { PayoutReminderButton } from "../../components/order/PayoutReminderButton";
 import { useToast } from "../../components/ui/Toast";
 import { isTerminalStatus } from "../../lib/format";
 import type { OrderStatus } from "../../types/api";
@@ -86,12 +87,20 @@ export function FarmerOrderDetailPage() {
         viewer="FARMER"
         live
         actions={
-          !isTerminalStatus(order.status) ? (
-            <OrderStatusActions
-              order={order}
-              pending={update.isPending}
-              onUpdate={(status, note) => update.mutate({ status, note })}
-            />
+          !isTerminalStatus(order.status) ||
+          (order.paymentMethod === "RAZORPAY" &&
+            order.paymentStatus === "PAID" &&
+            order.payoutStatus === "PENDING_SETTLEMENT") ? (
+            <div className="space-y-3">
+              {!isTerminalStatus(order.status) && (
+                <OrderStatusActions
+                  order={order}
+                  pending={update.isPending}
+                  onUpdate={(status, note) => update.mutate({ status, note })}
+                />
+              )}
+              <PayoutReminderButton order={order} />
+            </div>
           ) : undefined
         }
       />

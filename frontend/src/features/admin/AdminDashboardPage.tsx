@@ -8,6 +8,7 @@ import {
   Package,
   Sprout,
   Users,
+  Wallet,
 } from "lucide-react";
 import { adminApi } from "../../api/admin.api";
 import { StatCard } from "../../components/ui/StatCard";
@@ -64,7 +65,7 @@ export function AdminDashboardPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-5">
         <StatCard
           label="Total users"
           value={formatNumber(dashboard.totalUsers)}
@@ -82,10 +83,19 @@ export function AdminDashboardPage() {
         <StatCard
           label="Orders"
           value={formatNumber(dashboard.totalOrders)}
-          hint={`${formatNumber(dashboard.codOrders)} cash on delivery`}
+          hint={`${formatNumber(dashboard.codOrders)} COD · ${formatNumber(dashboard.onlineOrders)} online`}
           icon={ClipboardList}
           tone="amber"
         />
+        <Link to="/admin/settlements" className="block transition hover:-translate-y-0.5">
+          <StatCard
+            label="Pending farmer payouts"
+            value={formatCurrency(dashboard.pendingFarmerPayouts)}
+            hint="Record UTRs in settlements"
+            icon={Wallet}
+            tone="amber"
+          />
+        </Link>
         <StatCard
           label="Delivered revenue"
           value={formatCurrency(dashboard.revenueDelivered)}

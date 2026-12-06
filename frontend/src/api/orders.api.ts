@@ -35,6 +35,8 @@ export const ordersApi = {
   farmerOrder: (id: number) => api.get<Order>(`/farmer/orders/${id}`),
   farmerUpdateStatus: (id: number, status: string, note?: string) =>
     api.patch<Order>(`/farmer/orders/${id}/status`, { status, note }),
+  farmerRemindAdminOfPayout: (id: number) =>
+    api.post<Order>(`/farmer/orders/${id}/payout-reminder`),
 
   adminList: (query: OrderListQuery & { farmerId?: number; buyerId?: number }) =>
     api.get<PageResponse<Order>>(

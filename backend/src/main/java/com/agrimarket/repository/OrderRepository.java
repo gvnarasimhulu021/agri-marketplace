@@ -3,6 +3,7 @@ package com.agrimarket.repository;
 import com.agrimarket.entity.Order;
 import com.agrimarket.enums.OrderStatus;
 import com.agrimarket.enums.PaymentStatus;
+import com.agrimarket.enums.PayoutStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -46,6 +47,37 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     long countByFarmerIdAndStatus(Long farmerId, OrderStatus status);
 
     long countByPaymentMethod(String paymentMethod);
+
+    long countByPaymentMethodAndPaymentStatusAndPayoutStatus(String paymentMethod,
+                                                             PaymentStatus paymentStatus,
+                                                             PayoutStatus payoutStatus);
+
+    long countByFarmerIdAndPaymentMethodAndPaymentStatusAndPayoutStatus(Long farmerId,
+                                                                       String paymentMethod,
+                                                                       PaymentStatus paymentStatus,
+                                                                       PayoutStatus payoutStatus);
+
+    @Query("""
+            select coalesce(sum(o.subtotal), 0) from Order o
+            where o.paymentMethod = :paymentMethod
+              and o.paymentStatus = :paymentStatus
+              and o.payoutStatus = :payoutStatus
+            """)
+    BigDecimal sumPayoutsByPaymentAndPayoutStatus(@Param("paymentMethod") String paymentMethod,
+                                                  @Param("paymentStatus") PaymentStatus paymentStatus,
+                                                  @Param("payoutStatus") PayoutStatus payoutStatus);
+
+    @Query("""
+            select coalesce(sum(o.subtotal), 0) from Order o
+            where o.farmer.id = :farmerId
+              and o.paymentMethod = :paymentMethod
+              and o.paymentStatus = :paymentStatus
+              and o.payoutStatus = :payoutStatus
+            """)
+    BigDecimal sumFarmerPayoutsByPaymentAndPayoutStatus(@Param("farmerId") Long farmerId,
+                                                        @Param("paymentMethod") String paymentMethod,
+                                                        @Param("paymentStatus") PaymentStatus paymentStatus,
+                                                        @Param("payoutStatus") PayoutStatus payoutStatus);
 
     @Query("select coalesce(sum(o.totalAmount), 0) from Order o where o.status = :status")
     BigDecimal sumTotalAmountByStatus(@Param("status") OrderStatus status);

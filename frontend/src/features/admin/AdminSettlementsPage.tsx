@@ -131,6 +131,11 @@ export function AdminSettlementsPage() {
                       {order.settledAt && (
                         <p className="mt-2 text-[11px] text-stone-400">Settled {formatDateTime(order.settledAt)}</p>
                       )}
+                      {order.payoutReminderAt && (
+                        <p className="mt-1 text-[11px] font-semibold text-amber-700">
+                          Farmer requested payout {formatDateTime(order.payoutReminderAt)}
+                        </p>
+                      )}
                     </div>
                     <div className="flex shrink-0 items-center justify-between gap-4 border-t border-stone-100 pt-3 lg:flex-col lg:items-end lg:border-0 lg:pt-0">
                       <div className="text-right">

@@ -41,6 +41,16 @@ public class SettlementService {
         return new SettlementsResponse(orders, totalCollected, pendingPayouts, totalSettled);
     }
 
+    @Transactional(readOnly = true)
+    public SettlementOrderResponse get(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .filter(candidate -> "RAZORPAY".equals(candidate.getPaymentMethod())
+                        && candidate.getPaymentStatus() == PaymentStatus.PAID)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "SETTLEMENT_NOT_FOUND", "Paid online order not found."));
+        return toResponse(order);
+    }
+
     @Transactional
     public SettlementOrderResponse settle(Long orderId, String payoutReference) {
         String reference = payoutReference == null ? "" : payoutReference.trim();
@@ -82,6 +92,7 @@ public class SettlementService {
                 order.getFarmer().getPayoutIfscCode(),
                 order.getPayoutStatus(),
                 order.getPayoutReference(),
+                order.getPayoutReminderAt(),
                 order.getSettledAt());
     }
 }

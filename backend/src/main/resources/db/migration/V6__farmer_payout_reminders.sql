@@ -1,0 +1,1 @@
+ALTER TABLE orders ADD COLUMN payout_reminder_at TIMESTAMP(6) WITH TIME ZONE;

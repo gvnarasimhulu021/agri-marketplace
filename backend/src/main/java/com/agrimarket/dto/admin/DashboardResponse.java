@@ -19,6 +19,8 @@ public record DashboardResponse(
         long outOfStockProducts,
         long totalOrders,
         long codOrders,
+        long onlineOrders,
+        BigDecimal pendingFarmerPayouts,
         Map<OrderStatus, Long> ordersByStatus,
         BigDecimal revenueDelivered,
         List<OrderResponse> recentOrders,

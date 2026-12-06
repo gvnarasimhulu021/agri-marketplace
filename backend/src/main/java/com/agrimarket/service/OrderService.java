@@ -328,17 +328,39 @@ public class OrderService {
         return transition(order, request.status(), order.getFarmer(), request.note());
     }
 
+    @Transactional
+    public OrderResponse remindAdminOfPayout(Long farmerId, Long orderId) {
+        Order order = orderRepository.findByIdAndFarmerId(orderId, farmerId)
+                .orElseThrow(() -> new ResourceNotFoundException("ORDER_NOT_FOUND", "Order not found."));
+        if (!"RAZORPAY".equals(order.getPaymentMethod())
+                || order.getPaymentStatus() != PaymentStatus.PAID
+                || order.getPayoutStatus() != PayoutStatus.PENDING_SETTLEMENT) {
+            throw new ConflictException(
+                    "PAYOUT_REMINDER_NOT_AVAILABLE",
+                    "Only online paid orders awaiting farmer settlement can be reminded.");
+        }
+        order.setPayoutReminderAt(Instant.now());
+        orderRepository.save(order);
+        return detail(order);
+    }
+
     @Transactional(readOnly = true)
     public FarmerDashboardResponse farmerDashboard(Long farmerId) {
         BigDecimal revenue = orderRepository
                 .sumTotalAmountByFarmerAndStatus(farmerId, OrderStatus.DELIVERED);
+        long unsettledOnlinePaymentCount = orderRepository.countByFarmerIdAndPaymentMethodAndPaymentStatusAndPayoutStatus(
+                farmerId, "RAZORPAY", PaymentStatus.PAID, PayoutStatus.PENDING_SETTLEMENT);
+        BigDecimal unsettledOnlinePaymentAmount = orderRepository.sumFarmerPayoutsByPaymentAndPayoutStatus(
+                farmerId, "RAZORPAY", PaymentStatus.PAID, PayoutStatus.PENDING_SETTLEMENT);
         return new FarmerDashboardResponse(
                 productRepository.countByFarmerIdAndDeletedFalseAndStatus(farmerId, ProductStatus.ACTIVE),
                 productRepository.countByFarmerIdAndDeletedFalse(farmerId),
                 orderRepository.countByFarmerId(farmerId),
                 orderRepository.countByFarmerIdAndStatus(farmerId, OrderStatus.PENDING),
                 orderRepository.countByFarmerIdAndStatus(farmerId, OrderStatus.DELIVERED),
-                revenue == null ? ZERO : revenue);
+                revenue == null ? ZERO : revenue,
+                unsettledOnlinePaymentCount,
+                unsettledOnlinePaymentAmount == null ? ZERO : unsettledOnlinePaymentAmount);
     }
 
     // ------------------------------------------------------------------ admin

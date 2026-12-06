@@ -292,6 +292,87 @@ class MarketplaceFlowTest {
     }
 
     @Test
+    void farmerCanRemindAdminOnlyForPendingOnlinePayouts() throws Exception {
+        Auth farmer = register("FARMER");
+        Auth otherFarmer = register("FARMER");
+        Auth buyer = register("BUYER");
+        long productId = createProduct(
+                farmer, "Payout reminder " + uniqueMarker(), "VEGETABLES", "36.00", "KG", 10, "Pune");
+        addToCart(buyer, productId, 1).andExpect(status().isOk());
+
+        CheckoutResponse checkout = orderService.createOnlineCheckout(
+                buyer.userId, new CheckoutRequest("12, MG Road, Pune 411001", "9876543210", null));
+        long onlineOrderId = checkout.orders().get(0).id();
+        String razorpayOrderId = "order_" + UUID.randomUUID().toString().replace("-", "");
+        orderService.attachRazorpayOrderId(buyer.userId, checkout.checkoutGroupId(), razorpayOrderId);
+        orderService.completeOnlinePayment(
+                buyer.userId, checkout.checkoutGroupId(), razorpayOrderId, "pay_test", "signature_test");
+
+        mockMvc.perform(post("/api/farmer/orders/" + onlineOrderId + "/payout-reminder")
+                        .header(AUTH, bearer(farmer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paymentMethod").value("RAZORPAY"))
+                .andExpect(jsonPath("$.paymentStatus").value("PAID"))
+                .andExpect(jsonPath("$.payoutStatus").value("PENDING_SETTLEMENT"))
+                .andExpect(jsonPath("$.payoutReminderAt").isNotEmpty());
+
+        mockMvc.perform(post("/api/farmer/orders/" + onlineOrderId + "/payout-reminder")
+                        .header(AUTH, bearer(otherFarmer)))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/farmer/dashboard").header(AUTH, bearer(farmer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unsettledOnlinePaymentCount").value(1))
+                .andExpect(jsonPath("$.unsettledOnlinePaymentAmount").value(36.00));
+
+        Auth admin = createAdmin();
+        mockMvc.perform(get("/api/admin/settlements").header(AUTH, bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pendingFarmerPayouts").value(36.00))
+                .andExpect(jsonPath("$.orders[0].payoutReminderAt").isNotEmpty());
+
+        mockMvc.perform(put("/api/farmer/payout-details")
+                        .header(AUTH, bearer(farmer))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "payoutAccountName", "Test Farmer",
+                                "payoutUpiId", "testfarmer@upi"))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/admin/settlements/" + onlineOrderId).header(AUTH, bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payableAmount").value(36.00))
+                .andExpect(jsonPath("$.payoutUpiId").value("testfarmer@upi"));
+
+        mockMvc.perform(post("/api/admin/settlements/" + onlineOrderId + "/settle")
+                        .header(AUTH, bearer(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"payoutReference\":\"UTR-TEST-001\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payoutStatus").value("SETTLED"))
+                .andExpect(jsonPath("$.payoutReference").value("UTR-TEST-001"));
+
+        mockMvc.perform(get("/api/farmer/dashboard").header(AUTH, bearer(farmer)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unsettledOnlinePaymentCount").value(0))
+                .andExpect(jsonPath("$.unsettledOnlinePaymentAmount").value(0));
+
+        addToCart(buyer, productId, 1).andExpect(status().isOk());
+        long codOrderId = checkout(buyer, "12, MG Road, Pune 411001", "9876543210")
+                .path("orders").get(0).path("id").asLong();
+        mockMvc.perform(post("/api/farmer/orders/" + codOrderId + "/payout-reminder")
+                        .header(AUTH, bearer(farmer)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PAYOUT_REMINDER_NOT_AVAILABLE"));
+        mockMvc.perform(post("/api/admin/settlements/" + codOrderId + "/settle")
+                        .header(AUTH, bearer(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"payoutReference\":\"NOT-AN-ONLINE-PAYOUT\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SETTLEMENT_NOT_PENDING"));
+    }
+
+    @Test
     void illegalTransitionIsRejectedAndCancelRestocks() throws Exception {
         Auth farmer = register("FARMER");
         Auth buyer = register("BUYER");

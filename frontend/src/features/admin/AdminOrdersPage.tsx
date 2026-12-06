@@ -144,6 +144,9 @@ function AdminOrderRow({
 }) {
   const navigate = useNavigate();
   const summary = order.items.map((item) => `${item.productTitle} × ${item.quantity}`).join(", ");
+  const payoutPending = order.paymentMethod === "RAZORPAY"
+    && order.paymentStatus === "PAID"
+    && order.payoutStatus === "PENDING_SETTLEMENT";
 
   return (
     <article className="rounded-2xl border border-stone-200 bg-white p-3 shadow-sm sm:p-4">
@@ -152,6 +155,11 @@ function AdminOrderRow({
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-mono text-xs font-bold text-stone-400">{order.orderNumber}</p>
             <OrderStatusBadge status={order.status} />
+            {payoutPending && (
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                Farmer payout pending
+              </span>
+            )}
           </div>
           <p className="mt-1 truncate text-sm font-bold text-stone-900">
             {order.buyerName} <span className="font-normal text-stone-400">bought from</span>{" "}
@@ -180,6 +188,15 @@ function AdminOrderRow({
             >
               Details
             </button>
+            {payoutPending && (
+              <button
+                type="button"
+                onClick={() => navigate(`/admin/orders/${order.id}`)}
+                className={buttonClasses("secondary", "sm")}
+              >
+                Record payout
+              </button>
+            )}
             <OrderStatusActions order={order} onUpdate={onUpdate} pending={pending} compact />
           </div>
         </div>

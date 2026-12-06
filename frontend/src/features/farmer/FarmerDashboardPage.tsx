@@ -8,6 +8,7 @@ import {
   Package,
   Plus,
   Truck,
+  Wallet,
 } from "lucide-react";
 import { ordersApi } from "../../api/orders.api";
 import { StatCard } from "../../components/ui/StatCard";
@@ -58,7 +59,7 @@ export function FarmerDashboardPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-5">
         <StatCard
           label="Active products"
           value={formatNumber(dashboard.activeProducts)}
@@ -87,6 +88,15 @@ export function FarmerDashboardPage() {
           icon={IndianRupee}
           tone="indigo"
         />
+        <Link to="/farmer/orders" className="block transition hover:-translate-y-0.5">
+          <StatCard
+            label="Unsettled online payments"
+            value={formatCurrency(dashboard.unsettledOnlinePaymentAmount)}
+            hint={`${formatNumber(dashboard.unsettledOnlinePaymentCount)} orders awaiting admin payout`}
+            icon={Wallet}
+            tone="amber"
+          />
+        </Link>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">

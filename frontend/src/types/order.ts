@@ -31,6 +31,7 @@ export interface Order {
   paymentStatus: PaymentStatus;
   payoutStatus: PayoutStatus;
   payoutReference: string | null;
+  payoutReminderAt: string | null;
   buyerId: number;
   buyerName: string;
   farmerId: number;
@@ -68,4 +69,6 @@ export interface FarmerDashboard {
   pendingOrders: number;
   deliveredOrders: number;
   revenueDelivered: number;
+  unsettledOnlinePaymentCount: number;
+  unsettledOnlinePaymentAmount: number;
 }

@@ -20,6 +20,7 @@ public record SettlementOrderResponse(
         String payoutIfscCode,
         PayoutStatus payoutStatus,
         String payoutReference,
+        Instant payoutReminderAt,
         Instant settledAt
 ) {
 }

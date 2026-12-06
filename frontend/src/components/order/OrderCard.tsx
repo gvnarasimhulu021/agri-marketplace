@@ -19,6 +19,9 @@ export function OrderCard({
     .join(", ");
   const extra = order.items.length > 2 ? ` +${order.items.length - 2} more` : "";
   const counterparty = perspective === "BUYER" ? order.farmName ?? order.farmerName : order.buyerName;
+  const paymentLabel = order.paymentMethod === "RAZORPAY"
+    ? order.paymentStatus === "PAID" ? "Paid online" : "Online payment pending"
+    : order.paymentStatus === "PAID" ? "Paid on delivery" : "Cash on delivery";
 
   return (
     <Link
@@ -48,7 +51,7 @@ export function OrderCard({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
         <p className="text-xs text-stone-400">
           {formatDate(order.placedAt)} · {order.items.length} item{order.items.length === 1 ? "" : "s"} ·{" "}
-          {order.paymentStatus === "PAID" ? "Paid on delivery" : "Cash on delivery"}
+          {paymentLabel}
         </p>
         <p className="flex items-center gap-1 text-xs font-semibold text-stone-900 sm:text-sm sm:font-extrabold">
           {formatCurrency(order.totalAmount)}

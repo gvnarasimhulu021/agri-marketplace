@@ -14,6 +14,7 @@ public record OrderResponse(
         PaymentStatus paymentStatus,
         PayoutStatus payoutStatus,
         String payoutReference,
+        Instant payoutReminderAt,
         Long buyerId,
         String buyerName,
         Long farmerId,

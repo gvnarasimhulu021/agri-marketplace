@@ -8,6 +8,8 @@ public record FarmerDashboardResponse(
         long totalOrders,
         long pendingOrders,
         long deliveredOrders,
-        BigDecimal revenueDelivered
+        BigDecimal revenueDelivered,
+        long unsettledOnlinePaymentCount,
+        BigDecimal unsettledOnlinePaymentAmount
 ) {
 }

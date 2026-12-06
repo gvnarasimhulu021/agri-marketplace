@@ -48,6 +48,8 @@ export interface Dashboard {
   outOfStockProducts: number;
   totalOrders: number;
   codOrders: number;
+  onlineOrders: number;
+  pendingFarmerPayouts: number;
   ordersByStatus: Record<OrderStatus, number>;
   revenueDelivered: number;
   recentOrders: Order[];

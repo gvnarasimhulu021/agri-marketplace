@@ -24,6 +24,7 @@ export interface SettlementOrder {
   payoutIfscCode: string | null;
   payoutStatus: PayoutStatus;
   payoutReference: string | null;
+  payoutReminderAt: string | null;
   settledAt: string | null;
 }
 
@@ -40,6 +41,7 @@ export const payoutsApi = {
     api.put<PayoutDetails>("/farmer/payout-details", payload),
   adminSettlements: (status?: PayoutStatus) =>
     api.get<SettlementsResponse>(`/admin/settlements${buildQuery({ status })}`),
+  adminSettlement: (orderId: number) => api.get<SettlementOrder>(`/admin/settlements/${orderId}`),
   markSettled: (orderId: number, payoutReference: string) =>
     api.post<SettlementOrder>(`/admin/settlements/${orderId}/settle`, { payoutReference }),
 };

@@ -10,6 +10,8 @@ import com.agrimarket.dto.order.OrderResponse;
 import com.agrimarket.entity.User;
 import com.agrimarket.enums.AccountStatus;
 import com.agrimarket.enums.OrderStatus;
+import com.agrimarket.enums.PaymentStatus;
+import com.agrimarket.enums.PayoutStatus;
 import com.agrimarket.enums.ProductStatus;
 import com.agrimarket.enums.Role;
 import com.agrimarket.exception.BadRequestException;
@@ -63,6 +65,8 @@ public class AdminService {
                 .forEach(row -> byStatus.put(row.getStatus(), row.getTotal()));
 
         BigDecimal revenue = orderRepository.sumTotalAmountByStatus(OrderStatus.DELIVERED);
+        BigDecimal pendingFarmerPayouts = orderRepository.sumPayoutsByPaymentAndPayoutStatus(
+                "RAZORPAY", PaymentStatus.PAID, PayoutStatus.PENDING_SETTLEMENT);
         List<OrderResponse> recentOrders = orderRepository.findTop5ByOrderByCreatedAtDesc().stream()
                 .map(order -> OrderMapper.toResponse(order, null))
                 .toList();
@@ -81,6 +85,8 @@ public class AdminService {
                 productRepository.countByDeletedFalseAndStatus(ProductStatus.OUT_OF_STOCK),
                 orderRepository.count(),
                 orderRepository.countByPaymentMethod("COD"),
+                orderRepository.countByPaymentMethod("RAZORPAY"),
+                pendingFarmerPayouts == null ? BigDecimal.ZERO : pendingFarmerPayouts,
                 byStatus,
                 revenue == null ? new BigDecimal("0.00") : revenue,
                 recentOrders,

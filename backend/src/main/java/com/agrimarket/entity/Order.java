@@ -84,6 +84,9 @@ public class Order extends BaseEntity {
     @Column(name = "payout_reference", length = 100)
     private String payoutReference;
 
+    @Column(name = "payout_reminder_at")
+    private Instant payoutReminderAt;
+
     @Column(name = "settled_at")
     private Instant settledAt;
 
@@ -222,6 +225,14 @@ public class Order extends BaseEntity {
 
     public void setPayoutReference(String payoutReference) {
         this.payoutReference = payoutReference;
+    }
+
+    public Instant getPayoutReminderAt() {
+        return payoutReminderAt;
+    }
+
+    public void setPayoutReminderAt(Instant payoutReminderAt) {
+        this.payoutReminderAt = payoutReminderAt;
     }
 
     public Instant getSettledAt() {

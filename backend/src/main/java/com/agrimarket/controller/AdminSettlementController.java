@@ -29,6 +29,11 @@ public class AdminSettlementController {
         return settlementService.list(status);
     }
 
+    @GetMapping("/{orderId}")
+    public SettlementOrderResponse get(@PathVariable Long orderId) {
+        return settlementService.get(orderId);
+    }
+
     @PostMapping("/{orderId}/settle")
     public SettlementOrderResponse settle(@PathVariable Long orderId,
                                           @Valid @RequestBody SettleOrderRequest request) {

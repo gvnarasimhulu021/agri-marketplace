@@ -14,6 +14,7 @@ import { PageSpinner } from "../../components/ui/Spinner";
 import { PageHeading } from "../../components/layout/PageHeading";
 import { OrderStatusBadge } from "../../components/order/OrderStatusBadge";
 import { OrderStatusActions } from "../../components/order/OrderStatusActions";
+import { PayoutReminderButton } from "../../components/order/PayoutReminderButton";
 import { useToast } from "../../components/ui/Toast";
 import type { OrderStatus } from "../../types/api";
 import type { Order } from "../../types/order";
@@ -187,6 +188,7 @@ function FarmerOrderRow({
             <Link to={`/farmer/orders/${order.id}`} className={buttonClasses("outline", "sm")}>
               Details
             </Link>
+            <PayoutReminderButton order={order} />
             <OrderStatusActions order={order} onUpdate={onUpdate} pending={pending} compact />
           </div>
         </div>
