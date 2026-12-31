@@ -512,6 +512,52 @@ body {
   box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.12);
 }
 
+/* OTP digit boxes - explicit borders so all 6 boxes are clearly visible */
+.otp-digit {
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  border: 2px solid rgba(6, 65, 47, 0.28);
+  border-radius: 14px;
+  background: #ffffff;
+  text-align: center;
+  color: #041a12;
+  font-size: 1.25rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px -16px rgba(4, 26, 18, 0.7);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.otp-digit:focus {
+  outline: 0;
+  border-color: var(--emerald-bright);
+  background-color: #f0fdf4;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+}
+
+.otp-digit[aria-invalid="true"] {
+  border-color: #fb7185;
+  box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.12);
+}
+
+.otp-digit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (min-width: 640px) {
+  .otp-digit {
+    height: 3.5rem;
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .otp-digit {
+    border-radius: 11px;
+  }
+}
+
 .role-switch {
   border-radius: 18px;
   background: rgba(6, 65, 47, 0.07);

@@ -5,8 +5,6 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
 } from "react";
-import { cn } from "../../lib/format";
-
 const OTP_LENGTH = 6;
 
 interface OtpInputProps {
@@ -117,7 +115,7 @@ export function OtpInput({
 
   return (
     <div
-      className="mx-auto grid w-full max-w-[320px] grid-cols-6 gap-1.5 sm:max-w-sm sm:gap-2"
+      className="mx-auto grid w-full max-w-[360px] grid-cols-6 gap-2 sm:max-w-[400px] sm:gap-3"
       role="group"
       aria-label="6-digit verification code"
     >
@@ -140,10 +138,7 @@ export function OtpInput({
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={(event) => handlePaste(index, event)}
           onFocus={(event) => event.target.select()}
-          className={cn(
-            "field-control h-11 w-full min-w-0 px-0 text-center text-base font-bold text-stone-900 sm:h-14 sm:text-xl",
-            invalid ? "border-rose-300" : "border-stone-300",
-          )}
+          className="otp-digit"
         />
       ))}
     </div>
