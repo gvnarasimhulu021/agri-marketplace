@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" fill="#0f172a"/><text x="96" y="112" font-family="sans-serif" font-size="90" fill="#16a34a" text-anchor="middle">🌾</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" fill="#0f172a"/>
+  <path d="M96 40 C60 40 30 70 30 105 C30 130 60 155 96 155 C132 155 162 130 162 105 C162 70 132 40 96 40 Z M96 50 C65 50 40 75 40 105 C40 125 75 140 96 140 C115 140 150 125 150 105 C150 80 115 55 96 55 C77 55 42 80 42 105 C42 130 77 145 96 145 C115 145 150 130 150 105 Z M96 80 L96 105 M120 70 L120 105 L145 105 L145 70 Z M56 70 L56 105 L40 105 L40 70 Z M96 115 L96 140 M56 115 L56 135 L40 135 L40 115 Z M120 115 L120 135 L145 135 L145 115 Z"
+        fill="#16a34a"/>
+  <path d="M96 162 L96 172"
+        stroke="#16a34a" stroke-width="8"/>
+  <circle cx="70" cy="60" r="10" fill="#16a34a"/>
+  <circle cx="122" cy="60" r="10" fill="#16a34a"/>
+</svg>
