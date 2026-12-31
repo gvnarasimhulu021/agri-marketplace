@@ -36,3 +36,15 @@ export interface RegisterPayload {
   city?: string;
   state?: string;
 }
+
+export interface OtpSentResponse {
+  email: string;
+  expiresInSeconds: number;
+  resendAfterSeconds: number;
+}
+
+export interface VerifyOtpPayload {
+  email: string;
+  otp: string;
+  registration?: RegisterPayload;
+}

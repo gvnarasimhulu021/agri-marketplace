@@ -47,6 +47,19 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", ex.getMessage()));
     }
 
+    @ExceptionHandler(EmailDeliveryException.class)
+    public ResponseEntity<ProblemDetail> handleEmailDelivery(EmailDeliveryException ex,
+                                                             HttpServletRequest request) {
+        ProblemDetail body = problem(ex.getStatus(), ex.getCode(), ex.getMessage(), request);
+        if (ex.getProviderStatus() != null) {
+            body.setProperty("providerStatus", ex.getProviderStatus());
+        }
+        if (ex.getProviderBody() != null && !ex.getProviderBody().isEmpty()) {
+            body.setProperty("providerBody", ex.getProviderBody());
+        }
+        return ResponseEntity.status(ex.getStatus()).body(body);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException ex,
                                                           HttpServletRequest request) {

@@ -76,7 +76,9 @@ public class SecurityConfig {
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> {
                     // Public authentication endpoints
-                    auth.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll();
+                    auth.requestMatchers(HttpMethod.POST,
+                            "/api/auth/register", "/api/auth/login",
+                            "/api/auth/request-otp", "/api/auth/verify-otp").permitAll();
 
                     // Public catalog (read only) and uploaded images
                     auth.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll();

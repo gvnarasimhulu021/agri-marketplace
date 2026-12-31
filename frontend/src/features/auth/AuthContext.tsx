@@ -2,7 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useQueryClient } from "@tanstack/react-query";
 import { AUTH_EVENT, clearSession, getStoredUser, getToken, storeSession, storeUser } from "../../api/client";
 import { authApi } from "../../api/auth.api";
-import type { AuthResponse, LoginPayload, RegisterPayload, UserSummary } from "../../types/user";
+import type {
+  AuthResponse,
+  LoginPayload,
+  RegisterPayload,
+  UserSummary,
+  VerifyOtpPayload,
+} from "../../types/user";
 import { useToast } from "../../components/ui/Toast";
 
 interface AuthContextValue {
@@ -10,6 +16,7 @@ interface AuthContextValue {
   initialising: boolean;
   login: (payload: LoginPayload) => Promise<UserSummary>;
   register: (payload: RegisterPayload) => Promise<AuthResponse>;
+  verifyOtp: (payload: VerifyOtpPayload) => Promise<AuthResponse>;
   logout: () => void;
   refresh: () => Promise<void>;
 }
@@ -84,6 +91,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return response;
   }, []);
 
+  const verifyOtp = useCallback(async (payload: VerifyOtpPayload) => {
+    const response = await authApi.verifyOtp(payload);
+    if (response.token) {
+      storeSession(response.token, response.user);
+      setUser(response.user);
+    }
+    return response;
+  }, []);
+
   const logout = useCallback(() => {
     clearSession();
     setUser(null);
@@ -97,8 +113,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, initialising, login, register, logout, refresh }),
-    [user, initialising, login, register, logout, refresh],
+    () => ({ user, initialising, login, register, verifyOtp, logout, refresh }),
+    [user, initialising, login, register, verifyOtp, logout, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -3,6 +3,7 @@ package com.agrimarket.service;
 import com.agrimarket.config.AppProperties;
 import com.agrimarket.dto.auth.AuthResponse;
 import com.agrimarket.dto.auth.LoginRequest;
+import com.agrimarket.dto.auth.PendingRegistration;
 import com.agrimarket.dto.auth.RegisterRequest;
 import com.agrimarket.dto.auth.UserSummary;
 import com.agrimarket.entity.User;
@@ -54,25 +55,68 @@ public class AuthService {
         }
 
         String email = normalizeEmail(request.email());
+        return createRegisteredUser(
+                request.name(),
+                email,
+                passwordEncoder.encode(request.password()),
+                request.role(),
+                request.phone(),
+                request.farmName(),
+                request.farmAddress(),
+                request.city(),
+                request.state());
+    }
+
+    /**
+     * Creates the user after a verified OTP, reusing the password hash stored
+     * with the pending registration and the existing farmer approval rules.
+     */
+    @Transactional
+    public AuthResponse registerVerified(PendingRegistration pending) {
+        if (pending.role() == Role.ADMIN) {
+            throw new BadRequestException("ROLE_NOT_ALLOWED",
+                    "Admin accounts cannot be self-registered.");
+        }
+        return createRegisteredUser(
+                pending.name(),
+                normalizeEmail(pending.email()),
+                pending.passwordHash(),
+                pending.role(),
+                pending.phone(),
+                pending.farmName(),
+                pending.farmAddress(),
+                pending.city(),
+                pending.state());
+    }
+
+    private AuthResponse createRegisteredUser(String name,
+                                              String email,
+                                              String passwordHash,
+                                              Role role,
+                                              String phone,
+                                              String farmName,
+                                              String farmAddress,
+                                              String city,
+                                              String state) {
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ConflictException("EMAIL_IN_USE",
                     "An account with this email already exists.");
         }
 
-        boolean pendingApproval = request.role() == Role.FARMER
+        boolean pendingApproval = role == Role.FARMER
                 && properties.getMarketplace().isFarmerRequiresApproval();
 
         User user = new User();
-        user.setName(request.name().trim());
+        user.setName(name.trim());
         user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setPhone(blankToNull(request.phone()));
-        user.setRole(request.role());
+        user.setPasswordHash(passwordHash);
+        user.setPhone(blankToNull(phone));
+        user.setRole(role);
         user.setStatus(pendingApproval ? AccountStatus.PENDING : AccountStatus.ACTIVE);
-        user.setFarmName(blankToNull(request.farmName()));
-        user.setFarmAddress(blankToNull(request.farmAddress()));
-        user.setCity(blankToNull(request.city()));
-        user.setState(blankToNull(request.state()));
+        user.setFarmName(blankToNull(farmName));
+        user.setFarmAddress(blankToNull(farmAddress));
+        user.setCity(blankToNull(city));
+        user.setState(blankToNull(state));
 
         User saved = userRepository.save(user);
 
