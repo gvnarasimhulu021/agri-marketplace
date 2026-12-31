@@ -78,7 +78,9 @@ public class SecurityConfig {
                     // Public authentication endpoints
                     auth.requestMatchers(HttpMethod.POST,
                             "/api/auth/register", "/api/auth/login",
-                            "/api/auth/request-otp", "/api/auth/verify-otp").permitAll();
+                            "/api/auth/request-otp", "/api/auth/verify-otp",
+                            "/api/auth/forgot-password/request-otp",
+                            "/api/auth/forgot-password/reset").permitAll();
 
                     // Public catalog (read only) and uploaded images
                     auth.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll();
@@ -94,6 +96,7 @@ public class SecurityConfig {
                     }
 
                     // Role-scoped areas
+                    auth.requestMatchers(HttpMethod.DELETE, "/api/users/me").hasAnyRole("BUYER", "FARMER");
                     auth.requestMatchers("/api/payments/**").hasRole("BUYER");
                     auth.requestMatchers("/api/cart/**", "/api/orders/**").hasRole("BUYER");
                     auth.requestMatchers("/api/farmer/**").hasRole("FARMER");

@@ -21,9 +21,12 @@ import java.time.Instant;
 @Entity
 @Table(
         name = "email_otps",
-        uniqueConstraints = @UniqueConstraint(name = "uk_email_otps_email", columnNames = "email")
+        uniqueConstraints = @UniqueConstraint(name = "uk_email_otps_email_purpose", columnNames = {"email", "purpose"})
 )
 public class EmailOtp {
+
+    public static final String PURPOSE_SIGNUP = "SIGNUP";
+    public static final String PURPOSE_PASSWORD_RESET = "PASSWORD_RESET";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -48,7 +51,10 @@ public class EmailOtp {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "registration_data", nullable = false, length = 2000)
+    @Column(name = "purpose", nullable = false, length = 20)
+    private String purpose = PURPOSE_SIGNUP;
+
+    @Column(name = "registration_data", length = 2000)
     private String registrationData;
 
     public EmailOtp() {
@@ -58,11 +64,13 @@ public class EmailOtp {
     public EmailOtp(String email,
                     String otpCode,
                     Instant expiresAt,
-                    String registrationData) {
+                    String registrationData,
+                    String purpose) {
         this.email = email;
         this.otpCode = otpCode;
         this.expiresAt = expiresAt;
         this.registrationData = registrationData;
+        this.purpose = purpose;
         this.verified = false;
         this.attempts = 0;
         this.createdAt = Instant.now();
@@ -125,6 +133,14 @@ public class EmailOtp {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getPurpose() {
+        return purpose;
+    }
+
+    public void setPurpose(String purpose) {
+        this.purpose = purpose;
     }
 
     public String getRegistrationData() {

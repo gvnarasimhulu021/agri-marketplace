@@ -36,6 +36,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     Optional<Product> findByIdAndFarmerIdAndDeletedFalse(Long id, Long farmerId);
 
+    List<Product> findAllByFarmerId(Long farmerId);
+
     long countByDeletedFalse();
 
     long countByDeletedFalseAndStatus(ProductStatus status);

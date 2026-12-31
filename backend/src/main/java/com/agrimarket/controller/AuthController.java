@@ -1,7 +1,10 @@
 package com.agrimarket.controller;
 
 import com.agrimarket.dto.auth.AuthResponse;
+import com.agrimarket.dto.auth.ForgotPasswordRequest;
+import com.agrimarket.dto.auth.ForgotPasswordResetRequest;
 import com.agrimarket.dto.auth.LoginRequest;
+import com.agrimarket.dto.auth.MessageResponse;
 import com.agrimarket.dto.auth.OtpSentResponse;
 import com.agrimarket.dto.auth.RegisterRequest;
 import com.agrimarket.dto.auth.UserSummary;
@@ -9,6 +12,7 @@ import com.agrimarket.dto.auth.VerifyOtpRequest;
 import com.agrimarket.security.UserPrincipal;
 import com.agrimarket.service.AuthService;
 import com.agrimarket.service.OtpService;
+import com.agrimarket.service.PasswordResetService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -28,10 +32,14 @@ public class AuthController {
 
     private final AuthService authService;
     private final OtpService otpService;
+    private final PasswordResetService passwordResetService;
 
-    public AuthController(AuthService authService, OtpService otpService) {
+    public AuthController(AuthService authService,
+                          OtpService otpService,
+                          PasswordResetService passwordResetService) {
         this.authService = authService;
         this.otpService = otpService;
+        this.passwordResetService = passwordResetService;
     }
 
     @Operation(summary = "Register a buyer or farmer account")
@@ -51,6 +59,18 @@ public class AuthController {
     @PostMapping("/verify-otp")
     public AuthResponse verifyOtp(@Valid @RequestBody VerifyOtpRequest request) {
         return otpService.verifyOtp(request);
+    }
+
+    @Operation(summary = "Send a 6-digit password reset OTP via Brevo")
+    @PostMapping("/forgot-password/request-otp")
+    public OtpSentResponse requestPasswordResetOtp(@Valid @RequestBody ForgotPasswordRequest request) {
+        return passwordResetService.requestOtp(request);
+    }
+
+    @Operation(summary = "Verify the password reset OTP and set a new password")
+    @PostMapping("/forgot-password/reset")
+    public MessageResponse resetPassword(@Valid @RequestBody ForgotPasswordResetRequest request) {
+        return passwordResetService.resetPassword(request);
     }
 
     @Operation(summary = "Log in and receive a Bearer token")

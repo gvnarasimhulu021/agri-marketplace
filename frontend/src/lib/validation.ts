@@ -5,6 +5,26 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().min(1, "Email is required").email("Enter a valid email"),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    otp: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
+    newPassword: z
+      .string()
+      .min(8, "Use at least 8 characters")
+      .max(72, "Password is too long")
+      .regex(/[A-Za-z]/, "Include at least one letter")
+      .regex(/\d/, "Include at least one digit"),
+    confirmPassword: z.string().min(1, "Confirm your new password"),
+  })
+  .refine((value) => value.newPassword === value.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
 export const registerSchema = z
   .object({
     name: z.string().trim().min(3, "Name must be at least 3 characters").max(100, "Name is too long"),
@@ -86,6 +106,8 @@ export const checkoutSchema = z.object({
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;
+export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
 export type ProductFormValues = z.infer<typeof productFormSchema>;
 export type CheckoutValues = z.infer<typeof checkoutSchema>;

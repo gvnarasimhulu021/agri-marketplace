@@ -132,12 +132,13 @@ export function homeForRole(role: UserSummary["role"]): string {
   return "/";
 }
 
-const roleOnlySections: { prefix: string; role: UserSummary["role"] }[] = [
-  { prefix: "/cart", role: "BUYER" },
-  { prefix: "/checkout", role: "BUYER" },
-  { prefix: "/orders", role: "BUYER" },
-  { prefix: "/farmer", role: "FARMER" },
-  { prefix: "/admin", role: "ADMIN" },
+const roleOnlySections: { prefix: string; roles: UserSummary["role"][] }[] = [
+  { prefix: "/cart", roles: ["BUYER"] },
+  { prefix: "/checkout", roles: ["BUYER"] },
+  { prefix: "/orders", roles: ["BUYER"] },
+  { prefix: "/farmer", roles: ["FARMER"] },
+  { prefix: "/admin", roles: ["ADMIN"] },
+  { prefix: "/account", roles: ["BUYER", "FARMER"] },
 ];
 
 /**
@@ -152,7 +153,7 @@ export function canAccessPath(path: string, role: UserSummary["role"]): boolean 
   ) || roleOnlySections.some(
     (section) =>
       (clean === section.prefix || clean.startsWith(`${section.prefix}/`)) &&
-      section.role === role,
+      section.roles.includes(role),
   );
 }
 

@@ -48,9 +48,9 @@ public class OtpService {
 
     private static final Logger log = LoggerFactory.getLogger(OtpService.class);
     private static final String BREVO_EMAIL_URL = "https://api.brevo.com/v3/smtp/email";
-    private static final int OTP_EXPIRY_MINUTES = 10;
-    private static final int RESEND_AFTER_SECONDS = 45;
-    private static final int MAX_ATTEMPTS = 5;
+    static final int OTP_EXPIRY_MINUTES = 10;
+    static final int RESEND_AFTER_SECONDS = 45;
+    static final int MAX_ATTEMPTS = 5;
     private static final int MAX_PROVIDER_BODY_CHARS = 1000;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -114,17 +114,19 @@ public class OtpService {
         );
 
         // Send first so a Brevo failure never leaves an undeliverable active code.
-        sendViaBrevo(email, pending.name(), otp);
+        sendOtpEmail(email, pending.name(),
+                "Your AgriMarket verification code", buildSignupHtmlEmail(pending.name(), otp));
 
         EmailOtp entity = new EmailOtp(
                 email,
                 hashOtp(email, otp),
                 Instant.now().plusSeconds(OTP_EXPIRY_MINUTES * 60L),
-                serializePending(pending)
+                serializePending(pending),
+                EmailOtp.PURPOSE_SIGNUP
         );
-        // Overwrite any previous unused OTP for this email atomically.
+        // Overwrite any previous unused sign-up OTP for this email atomically.
         transactionTemplate.executeWithoutResult(status -> {
-            otpRepository.deleteByEmail(email);
+            otpRepository.deleteByEmailAndPurpose(email, EmailOtp.PURPOSE_SIGNUP);
             otpRepository.save(entity);
         });
 
@@ -138,7 +140,7 @@ public class OtpService {
     @Transactional
     public com.agrimarket.dto.auth.AuthResponse verifyOtp(VerifyOtpRequest request) {
         String email = normalizeEmail(request.email());
-        EmailOtp otp = otpRepository.findByEmail(email)
+        EmailOtp otp = otpRepository.findByEmailAndPurpose(email, EmailOtp.PURPOSE_SIGNUP)
                 .orElseThrow(() -> new BadRequestException("OTP_NOT_FOUND",
                         "No verification code found for this email. Please request a new one."));
 
@@ -213,16 +215,20 @@ public class OtpService {
         );
     }
 
-    private void sendViaBrevo(String email, String name, String otp) {
+    /**
+     * Shared Brevo HTTPS sender used by sign-up OTPs and password reset OTPs.
+     * Never uses SMTP / JavaMailSender.
+     */
+    public void sendOtpEmail(String email, String name, String subject, String htmlContent) {
         if (brevoApiKey == null || brevoApiKey.isBlank()) {
-            log.error("BREVO_API_KEY is missing; cannot send verification email to {}", email);
+            log.error("BREVO_API_KEY is missing; cannot send email to {}", email);
             throw new EmailDeliveryException(HttpStatus.SERVICE_UNAVAILABLE,
                     "EMAIL_DELIVERY_FAILED",
                     "Email service is not configured: BREVO_API_KEY is missing on the server.",
                     null, null);
         }
         if (mailFrom == null || mailFrom.isBlank()) {
-            log.error("MAIL_FROM is missing; cannot send verification email to {}", email);
+            log.error("MAIL_FROM is missing; cannot send email to {}", email);
             throw new EmailDeliveryException(HttpStatus.SERVICE_UNAVAILABLE,
                     "EMAIL_DELIVERY_FAILED",
                     "Email service is not configured: MAIL_FROM is missing on the server.",
@@ -237,8 +243,8 @@ public class OtpService {
         Map<String, Object> payload = Map.of(
                 "sender", Map.of("name", "AgriMarket", "email", mailFrom.trim()),
                 "to", List.of(Map.of("email", email, "name", name)),
-                "subject", "Your AgriMarket verification code",
-                "htmlContent", buildHtmlEmail(name, otp)
+                "subject", subject,
+                "htmlContent", htmlContent
         );
 
         try {
@@ -275,7 +281,7 @@ public class OtpService {
         }
     }
 
-    private static String buildHtmlEmail(String name, String otp) {
+    private static String buildSignupHtmlEmail(String name, String otp) {
         String safeName = HtmlUtils.htmlEscape(name);
         return """
                 <!doctype html>
@@ -296,11 +302,11 @@ public class OtpService {
                 """.formatted(safeName, otp);
     }
 
-    private static String generateOtp() {
+    static String generateOtp() {
         return String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
     }
 
-    private static String hashOtp(String email, String otp) {
+    static String hashOtp(String email, String otp) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hashed = digest.digest((email + ":" + otp).getBytes(StandardCharsets.UTF_8));

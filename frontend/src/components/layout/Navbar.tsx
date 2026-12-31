@@ -11,6 +11,7 @@ import {
   Plus,
   ShoppingBasket,
   Sparkles,
+  UserRound,
   Users,
   WalletCards,
   Wheat,
@@ -88,11 +89,13 @@ export function Navbar() {
             { to: "/farmer/products/new", label: "Add Produce", icon: Plus, end: true },
             { to: "/farmer/orders", label: "Orders", icon: ClipboardList, end: true },
             { to: "/farmer/payout-settings", label: "Payout Details", icon: WalletCards, end: true },
+            { to: "/account", label: "Account", icon: UserRound, end: true },
           ]
         : user?.role === "BUYER"
           ? [
               { to: "/orders", label: "My Orders", icon: ClipboardList },
               { to: "/cart", label: "Cart", icon: ShoppingBasket, end: true },
+              { to: "/account", label: "Account", icon: UserRound, end: true },
             ]
           : [];
 
@@ -202,6 +205,16 @@ export function Navbar() {
                       >
                         {user.role === "BUYER" ? "My orders" : "Dashboard"}
                       </Link>
+                      {user.role !== "ADMIN" && (
+                        <Link
+                          to="/account"
+                          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
+                          role="menuitem"
+                        >
+                          <UserRound className="h-4 w-4" aria-hidden />
+                          Account &amp; privacy
+                        </Link>
+                      )}
                       <button
                         type="button"
                         onClick={handleLogout}
@@ -310,6 +323,15 @@ export function Navbar() {
                         {user.role}
                       </Badge>
                     </div>
+                    {user.role !== "ADMIN" && (
+                      <Link
+                        to="/account"
+                        className={cn(buttonClasses("outline", "md"), "mb-2 w-full justify-start gap-2")}
+                      >
+                        <UserRound className="h-4 w-4" aria-hidden />
+                        Account &amp; privacy
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={handleLogout}

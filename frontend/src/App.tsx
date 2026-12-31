@@ -8,6 +8,8 @@ import { ToastProvider } from "./components/ui/Toast";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
+import { ForgotPasswordPage } from "./features/auth/ForgotPasswordPage";
+import { AccountPage } from "./features/auth/AccountPage";
 import { CatalogPage } from "./features/catalog/CatalogPage";
 import { ProductDetailPage } from "./features/catalog/ProductDetailPage";
 import { CartPage } from "./features/cart/CartPage";
@@ -54,7 +56,12 @@ export default function App() {
                 <Route path="products/:id" element={<ProductDetailPage />} />
                 <Route path="login" element={<LoginPage />} />
                 <Route path="register" element={<RegisterPage />} />
+                <Route path="forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="403" element={<ForbiddenPage />} />
+
+                <Route element={<RoleRoute roles={["BUYER", "FARMER"]} />}>
+                  <Route path="account" element={<AccountPage />} />
+                </Route>
 
                 <Route element={<RoleRoute roles={["BUYER"]} />}>
                   <Route path="cart" element={<CartPage />} />

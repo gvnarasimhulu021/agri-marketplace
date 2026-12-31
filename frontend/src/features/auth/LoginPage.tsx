@@ -109,6 +109,11 @@ export function LoginPage() {
             onChange={(event) => setValues({ ...values, password: event.target.value })}
             placeholder="••••••••"
           />
+          <div className="-mt-1 text-right">
+            <Link to="/forgot-password" className="text-xs font-semibold text-emerald-700 hover:underline">
+              Forgot password?
+            </Link>
+          </div>
 
           {formError && (
             <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700" role="alert">

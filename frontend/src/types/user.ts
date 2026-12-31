@@ -48,3 +48,17 @@ export interface VerifyOtpPayload {
   otp: string;
   registration?: RegisterPayload;
 }
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  otp: string;
+  newPassword: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}
