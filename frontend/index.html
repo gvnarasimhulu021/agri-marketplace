@@ -7,7 +7,7 @@
       name="description"
       content="AgriMarket - buy farm-fresh produce directly from Indian farmers. Cash on delivery."
     />
-    <meta name="theme-color" content="#064632" />
+    <meta name="theme-color" content="#16a34a" />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="AgriMarket — Farm fresh, delivered" />
@@ -17,11 +17,19 @@
     />
     <meta property="og:site_name" content="AgriMarket" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>" />
+    <link rel="manifest" href="/manifest.json" />
     <title>AgriMarket — Farm fresh, delivered</title>
   </head>
   <body>
     <div id="root"></div>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script type="module">
+      window.addEventListener('load', () => {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('/sw.js');
+        }
+      });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
